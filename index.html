@@ -1176,7 +1176,7 @@ const SUGG = ['今日の予定は？', '次の予定は？', '明日の予定は
 // the AI model chosen in 設定 → AIのモデル (the first of the list when nothing is chosen)
 const MODEL_KEY = 'mainichi.model', LOADING_KEY = 'mainichi.loading';
 function aiPick() {
-  const list = (AIV.mod && AIV.mod.MODELS) || [], id = lsGet(MODEL_KEY);
+  const list = (AIV.mod && AIV.mod.MODELS) || [], id = (lsGet(MODEL_KEY) || '').replace('llm-jp-4.1', 'llm-jp-4.2'); // 4.1 を選んでいたら、入れ替えた 4.2 に
   return list.find(m => m.id === id) || list[0] || (AIV.mod && AIV.mod.RECOMMENDED_MODEL) || { contextLength: 2048, size: '約1GB' };
 }
 async function aiBoot() {

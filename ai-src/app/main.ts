@@ -1148,7 +1148,7 @@ const APP_MODELS = [
   { id: "native/gemma-4-E4B", contextLength: 4096, label: "Gemma 4 E4B", size: "約5.0GB", note: "Google・2026年4月。日本語が自然" },
   { id: "native/qwen3.5-4B", contextLength: 4096, label: "Qwen3.5 4B", size: "約2.7GB", note: "Alibaba・2026年3月。考える力が強い" },
   { id: "native/lfm3-vl-2B", contextLength: 4096, label: "LFM3 VL 2B", size: "約1.1GB", note: "Liquid AI・2026年。小さくて速い" },
-  { id: "native/llm-jp-4.1-8B", contextLength: 4096, label: "LLM-jp-4.1 8B", size: "約5.5GB", note: "国立情報学研究所。日本語を最優先。重い" },
+  { id: "native/llm-jp-4.2-8B", contextLength: 4096, label: "LLM-jp-4.2 8B", size: "約5.5GB", note: "国立情報学研究所・2026年12月。日本語を最優先。重い" },
   { id: "native/ternary-bonsai-2-9B", contextLength: 4096, label: "Ternary Bonsai 2 9B", size: "約2.6GB", note: "PrismML。9Bを小さくしたもの" },
 ] as const;
 export const IN_APP = isNativeApp();
