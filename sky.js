@@ -1,7 +1,7 @@
 /* まいにちのAIの背景「星の谷」：黒い画面に、光の粒だけで描く夜の谷。
    1. 山の地形は、景色ごとに1度だけ計算して画像にしておく（BAKE）
    2. 1粒ごとの明るさと色を、小さな画像に描く（SCENE）
-   3. その画像を読んで、1粒ずつ点として置く（DOTS）。送ったときは、この点が動いて別の形になる
+   3. その画像を読んで、1粒ずつ点として置く（DOTS）。送ったときは、この点が動いて別の形になり、答えが来ると消える
    使いかた：const sky = HibiSky(canvas); sky.send({ x, y, w, h, text, font }); sky.answer(); sky.home(); sky.stop() */
 (function () {
 const NOISE = `precision highp float;
@@ -82,36 +82,48 @@ const bakeSrc = s => NOISE + `#define TK ${s.tk}.\n` + TERRAIN + `uniform vec2 Q
 const sceneSrc = s => NOISE + U + 'uniform sampler2D D;float mt(vec2 u){vec2 t=(u-vec2(-1.35,-.40))/vec2(2.7,1.5);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return -1.;vec4 c=texture2D(D,t);return c.a<.5?-1.:c.r*1.6;}\n' + PARTS + HEAD + s.src + `return l;}
 void main(){vec2 id=floor(gl_FragCoord.xy);vec2 u=((id+.5)*G*2.-R)/N;float b=h(id+71.3);vec2 p=(u-P.xy)/P.z;float V=length(p*vec2(.80,.64));
  vec2 q=p+K*.045*(.3+.7*b)*(vec2(f(p*2.300+T*.35),f(p*2.300-T*.3+7.))-.47);float l=V>1.25?0.:S(q);l*=ss(1.10,.50,V+(h(id)-.5)*.2)*P.w;l*=ss(.030,.085,l);gl_FragColor=vec4(tint,clamp(l/1.3,0.,1.));}`;
-/* 送ったときの形（X）：1 はじける 2 文字が星に 3 風 4 銀河 5 光の玉 6 砂 7 ワープ 8 波紋 */
-const DOTV = NOISE + `attribute vec2 a;uniform vec2 R,Q;uniform float T,G,N,X,A,B,W,I,E;uniform sampler2D S0,S1;varying vec3 vc;varying float vr,vs;
+/* 送ったときの形（X）：1 はじける 4 銀河 9 花火 10 ブラックホール 11 群れ 12 光の海 13 二重らせん 14 三つの玉 15 花 16 流星。
+   A=形になる 0→1、Z=消える 0→1、O=1 なら入力欄から粒がわき出る（絵が出ていないとき） */
+const DOTV = NOISE + `attribute vec2 a;uniform vec2 R,Q;uniform float T,G,N,X,A,Z,O;uniform sampler2D S0;varying vec3 vc;varying float vr,vs;
 vec2 turn(vec2 v,float t){float c=cos(t),s=sin(t);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
-void main(){vec2 id=a;float a1=h(id),b=h(id+71.3),h1=h(id+7.7),h2=h(id+23.1),h3=h(id+41.9);vec2 uv=(id+.5)/Q;vec4 c0=texture2D(S0,uv),c1=texture2D(S1,uv);
- float w=clamp(W*1.6-h3*.6,0.,1.);float l=(c0.a*(1.-w)+c1.a*w)*1.3;vec3 c=(c0.rgb*c0.a*(1.-w)+c1.rgb*c1.a*w)/max(.0001,c0.a*(1.-w)+c1.a*w);
- vec2 S=R/N,q=((id+.5)*G*2.-R)/N,o=vec2(S.x-.22,-S.y+.24);float dd=length(q-o),ring=0.,am=0.,sz=1.;
- if((X>7.5||(X>1.5&&X<2.5))&&A>0.){float z=mod(dd-E*1.700,1.900);ring=exp(-pow((z-1.900+.12)/.085,2.))*step(z-1.9+dd*.0,E*1.7)*A;if(dd>E*1.700+.1)ring=0.;ring*=X>7.5?1.:.55;l=max(l,ring*.55*step(h3,.45));if(ring>.05&&c0.a+c1.a<.02)c=vec3(1);}
+void main(){vec2 id=a;float a1=h(id),b=h(id+71.3),h1=h(id+7.7),h2=h(id+23.1),h3=h(id+41.9);vec2 uv=(id+.5)/Q;vec4 c0=texture2D(S0,uv);float l=c0.a*1.3;vec3 c=c0.rgb;
+ vec2 S=R/N,q=((id+.5)*G*2.-R)/N,o=vec2(S.x-.22,-S.y+.24),cc=vec2(0,.12);float am=0.,sz=1.;
  l*=.92+.12*sin(T*(1.+a1*2.)+b*40.);
  float keep=step(.016,l)*step(a1,.10+l*2.300),r=.62*sqrt(clamp(l,0.,1.))*mix(.80,1.,b);r=max(r,.24);vec2 j=(vec2(b,h(id+13.7))-.5)*mix(.62,.05,ss(.15,.75,l));float v=keep*mix(.42,1.,clamp(l*1.400,0.,1.));
  if(keep<.5&&b>.9975){v=.15+.35*a1;r=.26;c=vec3(1);keep=1.;}
- if(keep<.5||A>0.&&I>.0&&h2>1.-I*.0){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vc=vec3(0);vr=0.;vs=1.;return;}
+ if(keep<.5){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=0.;vc=vec3(0);vr=0.;vs=1.;return;}
  q+=j*G*2./N;vec2 z=q;
  if(A>0.){
-  if(X<1.5){float dl=clamp(dd/(2.*S.y),0.,1.);float u=clamp(A*1.45-dl*.45,0.,1.);am=B>.5?u*u*(3.-2.*u):1.-pow(1.-u,3.);vec2 dr=normalize(q-o+(vec2(h1,h2)-.5)*.6);vec2 e=q+dr*(.45+1.500*h1)+.22*vec2(sin(T*.8+h2*6.+q.y*3.),cos(T*.7+h1*6.+q.x*3.));e=mix(S*1.04*vec2(sin(e.x*1.25/S.x),sin(e.y*1.25/S.y)),S*1.04*(2.*vec2(h(id+3.),h(id+5.))-1.)+.05*vec2(sin(T+h2*9.),cos(T*.8+h1*9.)),.62);z=mix(q,e,am);sz=1.+.7*am*h3*h3;}
-  else if(X<2.5){z+=normalize(q-o)*ring*.06;v*=1.+ring*.9;}
-  else if(X<3.5){float dl=.5+.5*q.x/S.x;float u=clamp(A*1.6-(B>.5?1.-dl:dl)*.6,0.,1.);am=u;float k=u*u;vec2 st=vec2(S.x*1.1*(2.*fract(h1+T*(.16+.22*h2))-1.),q.y+.12*sin(T*1.2+h1*9.+q.y*4.));if(h3<.38){z=mix(q,st,ss(0.,1.,u));v*=1.+.35*u;sz=1.+.35*u*h1;}else z=q+vec2((B>.5?-1.:1.)*k*(2.300*S.x+h1),(.16*sin(q.x*4.+h2*4.+T*2.)+.10*h1)*u);}
-  else if(X<4.5){float u=clamp(A*1.4-h1*.4,0.,1.);am=ss(0.,1.,u);float rr=.05+.92*pow(h1,.62);float an=step(.5,h2)*3.1416-log(rr+.12)*2.6+(h3-.5)*(h(id+61.)+.35)*(2.3-.9*rr)+T*.24+.05*sin(T+h3*9.);vec2 g=vec2(cos(an),sin(an)*.46)*rr;g=turn(g,.32)+vec2(0,.12);g+=(vec2(h(id+3.),h(id+5.))-.5)*.13;vec2 cc=vec2(0,.12);z=mix(q,g,am);z=cc+turn(z-cc,am*(1.-am)*3.);v=mix(v,(.45+.75*exp(-rr*3.))*(.6+.6*h3),am);if(rr<.30)c=mix(c,vec3(1.,.86,.66),am*.7);}
-  else if(X<5.5){float u=clamp(A*1.4-h3*.4,0.,1.);am=ss(0.,1.,u);float cy=2.*h1-1.,sy=sqrt(1.-cy*cy),an=6.2832*h2+T*.55;float br=1.+.05*sin(T*2.2)+.035*sin(T*2.4+cy*4.+an*2.);vec3 s=vec3(cos(an)*sy,cy,sin(an)*sy)*br;s.yz=vec2(s.y*.94-s.z*.34,s.y*.34+s.z*.94);float ps=1./(1.75-.62*s.z);vec2 g=s.xy*.86*ps+vec2(0,.12);if(h3>.93)g=vec2(0,.12)+(g-vec2(0,.12))*(1.15+.5*h1);z=mix(q,g,am);vec2 cc=vec2(0,.12);z=cc+turn(z-cc,am*(1.-am)*2.2);v=mix(v,.22+.85*ss(-.9,1.,s.z),am);sz=mix(1.,.55+.75*ps,am);r=mix(r,.42,am*.7);}
-  else if(X<6.5){float dl=clamp(.5+.5*q.y/S.y+.18*h1,0.,1.);float u=clamp(A*1.9-dl*.9,0.,1.);am=B>.5?ss(0.,1.,u):u*u;float py=-S.y+.40+.20*h1*h1*(.75+.45*sin(q.x*3.4+1.)+.25*sin(q.x*8.))+.012*sin(T*2.+q.x*7.);z=mix(q,vec2(q.x+.10*(h2-.5),py),am);}
-  else if(X<7.5){float u=clamp(A*1.3-h3*.3,0.,1.);am=ss(0.,1.,u);float zz=fract(h1-T*(.34+.14*h3));vec2 cc=vec2(0,.12);float an=6.2832*h2;vec2 g=cc+vec2(cos(an),sin(an))*(.05+.12*h3)/(zz*.9+.045);z=mix(q,g,am);v=mix(v,ss(1.,.55,zz)*1.1,am);sz=mix(1.,.45+.34/(zz+.16),am);}
-  else{vec2 dr=normalize(q-o);z+=dr*ring*.12;v*=1.+ring*1.2;}
-  if(X<7.5&&(X<1.5||X>2.5))v*=1.+.35*am*(1.-am)*4.*.6;
+  if(O>.5){q=vec2((h1*2.-1.)*S.x*.80,-S.y+.16+.05*h2);o=vec2(0,-S.y+.1);v=.35+.9*h3;}
+  float u=clamp(A*1.4-h3*.4,0.,1.);am=ss(0.,1.,u);vec2 g=q;float gv=v;
+  if(X<1.5){float dd=length(q-o),dl=clamp(dd/(2.*S.y),0.,1.);u=clamp(A*1.45-dl*.45,0.,1.);am=1.-pow(1.-u,3.);vec2 dr=normalize(q-o+(vec2(h1,h2)-.5)*.6);vec2 e=q+dr*(.45+1.500*h1)+.22*vec2(sin(T*.8+h2*6.+q.y*3.),cos(T*.7+h1*6.+q.x*3.));g=mix(S*1.04*vec2(sin(e.x*1.25/S.x),sin(e.y*1.25/S.y)),S*1.04*(2.*vec2(h(id+3.),h(id+5.))-1.)+.05*vec2(sin(T+h2*9.),cos(T*.8+h1*9.)),.62);sz=1.+.7*am*h3*h3;}
+  else if(X<4.5){float rr=.05+.92*pow(h1,.62);float an=step(.5,h2)*3.1416-log(rr+.12)*2.6+(h3-.5)*(h(id+61.)+.35)*(2.3-.9*rr)+T*.24+.05*sin(T+h3*9.);g=turn(vec2(cos(an),sin(an)*.46)*rr,.32)+cc+(vec2(h(id+3.),h(id+5.))-.5)*.13;gv=(.45+.75*exp(-rr*3.))*(.6+.6*h3);if(rr<.30)c=mix(c,vec3(1.,.86,.66),am*.7);}
+  else if(X<9.5){float k=floor(h1*5.),cy=T*.34+k*.2,n0=floor(cy),t=fract(cy)*2.6;vec2 ct=vec2((h(vec2(k*7.+1.,n0))-.5)*1.05,-.05+.72*h(vec2(n0,k*5.+2.)));float ry=floor(h3*84.),cz=2.*h(vec2(ry,k+n0*3.))-1.,an=6.2832*h(vec2(ry+.5,k+n0*7.)),sy=sqrt(1.-cz*cz),br=(.80+.30*h(vec2(k,n0+9.)))*(.82+.25*h(vec2(ry,5.))),lg=h2*h2;vec2 d=vec2(cos(an)*sy,cz);float tt=t-.34;if(tt<0.){g=vec2(ct.x*(.6+.4*t/.34),mix(-S.y,ct.y,1.-pow(1.-t/.34,2.)))-vec2(0,.22*h2*h2);gv=.9*step(h3,.10)*(1.-h2);}else{float tl=max(0.,tt-lg*.42);g=ct+d*br*.54*(1.-exp(-2.8*tl))-vec2(0,.085*tl*tl)+(vec2(h(id+3.),h(id+5.))-.5)*.008;gv=1.6*exp(-tt*1.15)*(1.-.85*lg)*(.55+.65*h(id+floor(T*9.)));sz=1.45-.7*lg-.2*tt;}float w=h(vec2(k,n0+3.));vec3 tn=w<.4?vec3(1.,.80,.50):w<.7?vec3(1.,.97,.92):vec3(.70,.84,1.);c=mix(c,tn,am);}
+  else if(X<10.5){float ph=step(.76,h3);float rr=.34+.62*pow(h1,1.9),an=6.2832*h2+T*.62/pow(rr,1.3);vec2 ds=vec2(cos(an)*rr,sin(an)*rr*.24);g=turn(ds,-.22);gv=(1.25-1.05*pow(h1,.8))*(.75-.55*cos(an+.3))*1.25;if(sin(an)>0.&&length(ds)<.285)gv=0.;if(ph>.5){float a2=6.2832*h2+T*.5;float hr=.285+.05*pow(h1,3.);g=vec2(cos(a2),sin(a2))*hr;gv=(1.15-.55*cos(a2+.4))*(1.-.6*h1);}g+=cc;c=mix(c,mix(vec3(1.,.95,.86),vec3(1.,.62,.28),ss(0.,.7,h1)),am);}
+  else if(X<11.5){float s=h1*2.6;vec2 b0=vec2(.50*sin(T*.75+s)+.16*sin(T*1.7+s*1.9),.42*sin(T*1.02+s*1.25+1.)+.10*sin(T*1.9-s*2.3));float wd=.075+.23*pow(.5+.5*sin(T*1.1+s*2.4),2.);vec2 e=vec2(h2+h(id+3.)+h(id+9.)-1.5,h(id+5.)+h(id+15.)+h(id+27.)-1.5);g=b0+cc+e*wd*vec2(1.5,1.)+.02*vec2(sin(T*5.+h3*40.),cos(T*6.+h2*40.));gv=.10+.55*h3*h3+.012/wd;}
+  else if(X<12.5){float gx=floor(h1*96.)/96.*2.-1.,gz=(floor(h2*52.)+fract(T*0.))/52.;float d=.62+4.2*gz*gz,X0=gx*2.6;float Y=.20*sin(X0*1.7+T*1.25)+.13*sin(d*3.1-T*1.7+X0*.8)+.07*sin(X0*4.1-T*2.1+d*2.);g=vec2(X0/d,(-.60+Y)/d+.18);gv=(.16+1.5*ss(-.05,.34,Y))*ss(5.,1.1,d);sz=mix(1.,clamp(1.5/d,.55,1.8),am);c=mix(c,mix(vec3(.62,.78,1.),vec3(1.),ss(-.1,.25,Y)),am);}
+  else if(X<13.5){float y=h1*2.-1.,rg=step(.70,h3);if(rg>.5)y=(floor(h1*26.)+.5)/13.-1.;float an=y*4.6+T*1.15+step(.5,h2)*3.1416,x=cos(an),dp=sin(an);if(rg>.5){float k=2.*h(id+3.)-1.;x*=k;dp*=k;}g=vec2(x*.27*(1.+.16*dp)+.022*(h(id+5.)-.5),y*.86+.020*(h(id+9.)-.5));g=turn(g,-.30)+cc;gv=(rg>.5?.42:.95)*(.45+.55*dp*.9+.2);sz=mix(1.,1.+.35*dp,am);if(rg<.5)c=mix(c,h2>.5?vec3(1.,.84,.58):vec3(.86,.92,1.),am);}
+  else if(X<14.5){float k=floor(h1*3.)-1.,w=max(0.,sin(T*2.7-k*.85));float cy=2.*h2-1.,sy=sqrt(1.-cy*cy),an=6.2832*h3+T*(.9+.2*k);vec3 s=vec3(cos(an)*sy,cy,sin(an)*sy);float rd=.135*(1.+.10*w);g=vec2(k*.40,.12+.13*w)+s.xy*rd;gv=(.05+.62*pow(.5+.5*dot(s,vec3(-.42,.62,.66)),2.2))*(.55+.75*w);if(h(id+3.)>.94){g+=s.xy*.09;gv*=.6;}}
+  else if(X<15.5){float ly=floor(h3*3.),a0=6.2832*h2,np=5.+ly,rd=pow(h1,.42),pt=pow(abs(cos(a0*np*.5)),.55);float op=.86+.14*sin(T*1.3-ly*.8),R0=(.92-.27*ly)*op;g=turn(vec2(cos(a0),sin(a0))*rd*(.10+.90*pt)*R0*.80,T*(ly<.5?.14:ly<1.5?-.17:.22)+ly*.5);g=vec2(g.x,g.y*.94)+cc;gv=(.16+.95*pow(rd,5.))*(.75+.25*ly);c=mix(c,mix(vec3(1.,.80,.52),vec3(1.,.95,.95),ss(.12,.6,length(g-cc))),am);}
+  else{float m0=floor(h1*90.),sp=.24+.34*h(vec2(m0,4.)),cy=T*sp+h(vec2(m0,7.)),n0=floor(cy),t=fract(cy);vec2 dr=vec2(-.50,-.866);vec2 hd=vec2((h(vec2(m0,n0+1.))*2.-1.)*1.5+.55,S.y+.35)+dr*t*(2.*S.y+1.1);float ln=.16+.42*h(vec2(m0,11.));g=hd-dr*h2*h2*ln+vec2(.866,-.5)*(h3-.5)*.012*(1.-h2);gv=1.45*pow(1.-h2,1.6)*(.45+.55*h(vec2(m0,13.)));sz=mix(1.,1.45-.8*h2,am);}
+  z=mix(q,g,am);if(X>1.5){vec2 k=X<10.5&&X>9.5?vec2(5.):vec2(2.6);z=cc+turn(z-cc,am*(1.-am)*(X>8.5&&X<9.5||X>15.5?.6:k.x)*(O>.5?.12:1.));}
+  v=mix(v,gv,am);if(O>.5)v*=ss(0.,.12,u);v*=1.+.5*am*(1.-am);
+  if(Z>0.){float e=clamp(Z*1.35-h1*.35,0.,1.);
+   if(X>9.5&&X<10.5){z=cc+turn(z-cc,e*e*4.)*(1.-ss(0.,.85,e));}
+   else if(X>11.5&&X<12.5)z.y-=e*e*.7;
+   else if(X>10.5&&X<11.5)z+=e*e*vec2(1.7,.55+h2*.5);
+   else if(X>13.5&&X<14.5)z.y+=e*e*(.3+.8*h3);
+   else if(X>15.5)z+=e*.0;
+   else z+=normalize(z-cc+.0001)*e*e*(.25+.8*h3)+vec2(0,.12*e);
+   v*=1.-ss(.25,1.,e);}
  }
  gl_Position=vec4(z*N/R,0.,1.);vr=r*G*sz;vs=2.*vr+3.;gl_PointSize=vs;vc=c*v*vec3(.965,.975,1.);}`;
 const DOTF = 'precision highp float;varying vec3 vc;varying float vr,vs;void main(){float d=length((gl_PointCoord-.5)*vs);gl_FragColor=vec4(vc*smoothstep(vr+.9,vr-.9,d),1.);}';
 /* 打った文字の粒：入力欄から空へのぼる */
 const TXV = NOISE + `attribute vec2 a;uniform vec2 R;uniform float T,G,N,X,E,F;varying vec3 vc;varying float vr,vs;void main(){float h1=h(a+3.),h2=h(a+17.),h3=h(a+29.);vec2 S=R/N,q=(a*2.-R)/N;float u=clamp((E-.30*(q.x/S.x*.5+.5)-.25*h1)/1.25,0.,1.);float e=u*u*(3.-2.*u);
- vec2 g=X>1.5&&X<2.5?vec2(.10,-.30)+(.62*(h1+h(a+41.))-.05)*vec2(.42,.92)+vec2(.95,-.42)*(h2+h3+h(a+53.)-1.5)*.40:vec2(0,.12)+vec2(cos(h2*6.28),sin(h2*6.28))*.5*sqrt(h1);
- vec2 z=mix(q,g,e)+vec2(sin(e*5.+h2*6.),cos(e*4.+h1*6.)*.5)*.26*e*(1.-e)*(.4+h3);float v=X>1.5&&X<2.5?mix(1.,1.15+.55*sin(T*3.+h1*40.),e):1.-ss(.75,1.,u);v*=F;
- gl_Position=vec4(z*N/R,0.,1.);vr=G*mix(.26,X>1.5&&X<2.5?.72:.40,e)*(.7+.6*h3);vs=2.*vr+3.;gl_PointSize=vs;vc=vec3(1.,.985,.96)*v;}`;
+ vec2 g=vec2(0,.12)+vec2(cos(h2*6.28),sin(h2*6.28))*.5*sqrt(h1);
+ vec2 z=mix(q,g,e)+vec2(sin(e*5.+h2*6.),cos(e*4.+h1*6.)*.5)*.26*e*(1.-e)*(.4+h3);float v=1.-ss(.55,1.,u);v*=F;
+ gl_Position=vec4(z*N/R,0.,1.);vr=G*mix(.26,.40,e)*(.7+.6*h3);vs=2.*vr+3.;gl_PointSize=vs;vc=vec3(1.,.985,.96)*v;}`;
 
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('mainichi.sky') || '[]'); } catch (e) { return []; } }, set: v => { try { localStorage.setItem('mainichi.sky', JSON.stringify(v)); } catch (e) {} } };
 /* 7つの景色から1つ。ひとまわりするまで、同じ景色は出さない */
@@ -124,7 +136,7 @@ function pick() {
 window.HibiSky = function (cv, opt = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let gl = null, dead = false, S = SCENES.find(s => s.id === opt.scene) || pick(), kind = opt.motion || 1;
-  let P = {}, tex, W = 0, H = 0, G = 3, N = 1, w = 0, h = 0, cells = 0, T = 10 + Math.random() * 40, K = 0, pose = 'home', tr = null, txt = null, dim = still || !opt.fade ? 1 : 0, dimTo = 1, slow = false, on = true, raf = 0, last = 0, drew = 0;
+  let P = {}, tex, W = 0, H = 0, G = 3, N = 1, w = 0, h = 0, cells = 0, T = 10 + Math.random() * 40, K = 0, pose = 'home', tr = null, txt = null, dim = still || !opt.fade ? 1 : 0, dimTo = 1, on = true, raf = 0, last = 0, drew = 0;
   const mk = (vs, fs) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error('sky', gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
@@ -153,31 +165,28 @@ window.HibiSky = function (cv, opt = {}) {
     const d = Math.min(2, devicePixelRatio || 1), x = Math.round(cv.clientWidth * d), y = Math.round(cv.clientHeight * d); if (!x || !y) return false;
     if (x === W && y === H) return true;
     cv.width = W = x; cv.height = H = y; N = Math.min(W, H * .62); G = Math.max(2.4, N / 225); w = Math.ceil(W / G); h = Math.ceil(H / G);
-    free(tex.a); free(tex.b); tex.a = target(w, h); tex.b = target(w, h); if (tex.grid) gl.deleteBuffer(tex.grid);
+    free(tex.a); tex.a = target(w, h); if (tex.grid) gl.deleteBuffer(tex.grid);
     const g = new Float32Array(w * h * 2); for (let i = 0, k = 0; k < h; k++) for (let m = 0; m < w; m++) { g[i++] = m; g[i++] = k; } tex.grid = buf(g); cells = w * h; return true;
   }
-  const place = q => { const [x, y, s, b] = S[q]; return [x, y * H / N * (q === 'talk' ? .62 : .5), s, b * dim]; };
+  const place = q => { if (!S[q]) q = 'home'; const [x, y, s, b] = S[q]; return [x, y * H / N * (q === 'talk' ? .62 : .5), s, b * dim]; };
   function scene(t, q) { from(tex.tri); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, t.b); gl.viewport(0, 0, w, h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.land.t); use(P.scene, { R: [W, H], Q: [w, h], T, K, G, N, P: place(q), D: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function draw() {
     if (!gl || !size()) return;
-    let A = 0, B = 0, X = 0, m = 0, E = 0;
+    let A = 0, Z = 0, X = 0;
     if (tr) {
-      E = (performance.now() - tr.at) / 1000; X = tr.kind; const O = tr.out, I = tr.in;
-      if (tr.go == null && tr.ready && E > O + tr.hold) tr.go = E;
-      if (tr.go == null) { A = Math.min(1, E / O); m = 0; if (X === 2 || X === 8) m = 0; }
-      else { const u = Math.min(1, (E - tr.go) / I); A = 1 - u; B = 1; m = X === 2 || X === 8 ? u : Math.min(1, u * 2.2); if (u >= 1) { pose = tr.to; tr = null; A = 0; m = 0; } }
+      const E = (performance.now() - tr.at) / 1000; X = tr.kind;
+      if (tr.go == null && tr.ready && E > tr.out + tr.hold) tr.go = E;
+      A = Math.min(1, E / tr.out); if (tr.go != null) { Z = Math.min(1, (E - tr.go) / tr.in); if (Z >= 1) { tr = null; pose = 'none'; } }
     }
-    scene(tex.a, pose); if (tr && m > 0) scene(tex.b, tr.to);
+    if (pose !== 'none' || tr) scene(tex.a, 'home');
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.a.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.b.t);
-    from(tex.grid); use(P.dot, { R: [W, H], Q: [w, h], T, G, N, X, A, B, W: m, I: 0, E, S0: 0, S1: 1 }); gl.drawArrays(gl.POINTS, 0, cells);
-    if (txt) { const e = (performance.now() - txt.at) / 1000, f = tr && tr.go == null ? 1 : Math.max(0, 1 - (performance.now() - (txt.off = txt.off || performance.now())) / 1100); if (f <= 0) { gl.deleteBuffer(txt.b); txt = null; } else { from(txt.b); use(P.txt, { R: [W, H], T, G, N, X, E: e, F: f }); gl.drawArrays(gl.POINTS, 0, txt.n); } }
-    gl.activeTexture(gl.TEXTURE0);
+    if (pose !== 'none' || tr) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.a.t); from(tex.grid); use(P.dot, { R: [W, H], Q: [w, h], T, G, N, X, A, Z, O: tr && tr.none ? 1 : 0, S0: 0 }); gl.drawArrays(gl.POINTS, 0, cells); }
+    if (txt) { const e = (performance.now() - txt.at) / 1000, f = Math.max(0, 1 - e / 2.2); if (f <= 0) { gl.deleteBuffer(txt.b); txt = null; } else { from(txt.b); use(P.txt, { R: [W, H], T, G, N, X: 1, E: e, F: f }); gl.drawArrays(gl.POINTS, 0, txt.n); } }
   }
   function loop(n) {
     raf = requestAnimationFrame(loop);
-    const busy = tr || Math.abs(dimTo - dim) > .01, gap = tr && tr.go == null && (n - tr.at) / 1000 > tr.out + .1 ? 30 : busy ? 0 : slow ? 240 : 62; if (n - drew < gap - 4) return;
-    const e = Math.min(.25, (n - last) / 1000); last = drew = n; const k = tr && tr.go == null ? 1 : 0; K += (k - K) * Math.min(1, e * 2.4); T += e * (1 + K * 1.4); dim += (dimTo - dim) * Math.min(1, e * 4); draw();
+    const busy = tr || Math.abs(dimTo - dim) > .01, gap = tr && tr.go == null && (n - tr.at) / 1000 > tr.out + .1 ? 30 : busy ? 0 : 62; if (n - drew < gap - 4) return;
+    const e = Math.min(.25, (n - last) / 1000); last = drew = n; const k = tr && tr.go == null ? 1 : 0; K += (k - K) * Math.min(1, e * 2.4); T += e * (1 + K * 1.4); dim += (dimTo - dim) * Math.min(1, e * 4); draw(); if (pose === 'none' && !tr && !txt) run(false); // 絵が出ていないあいだは、何も動かさない（電池）
   }
   const run = v => { v = v && !dead && !!gl; if (still) { if (v) { dim = dimTo; draw(); } return; } if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!v && raf) { cancelAnimationFrame(raf); raf = 0; } };
   const vis = () => run(on && document.visibilityState === 'visible');
@@ -188,16 +197,18 @@ window.HibiSky = function (cv, opt = {}) {
   }
   const sky = {
     get id() { return S.id; }, get ok() { return !!gl; }, scenes: SCENES.map(s => s.id),
-    /* 送った：粒がほどけて、別の形になる（答えがくるまで、そのまま） */
-    send(o) { if (!gl || still) { pose = 'talk'; vis(); return; } size(); const g = grains(o); if (g) txt = { b: buf(g), n: g.length / 2, at: performance.now() }; slow = false; tr = { kind, at: performance.now(), to: 'talk', out: { 1: .95, 3: 1.1, 4: 1.3, 5: 1.15, 6: 1.1, 7: .9 }[kind] || .5, hold: kind === 2 ? 1.1 : kind === 8 ? .9 : .35, in: kind === 6 ? 1.3 : 1.2, ready: false, go: null }; vis(); },
-    /* 答えが始まった：景色に戻る */
+    /* 送った：粒がほどけて、別の形になる（答えがくるまで、そのまま）。絵が出ていないときは、入力欄から粒がわき出る */
+    send(o) { if (!gl || still) { pose = 'none'; draw(); return; } size(); const g = grains(o); if (g) txt = { b: buf(g), n: g.length / 2, at: performance.now() }; tr = { kind, at: performance.now(), none: pose === 'none' || !!tr, out: { 1: .95, 4: 1.3, 9: .9, 10: 1.5 }[kind] || 1.25, hold: .35, in: { 9: 1.1, 10: 1.1 }[kind] || .95, ready: false, go: null }; pose = 'none'; dim = dimTo = 1; vis(); },
+    /* 答えが始まった：粒は消えて、黒い画面になる */
     answer() { if (tr) tr.ready = true; },
-    home() { if (!gl) return; if (still || pose === 'home' && !tr) { pose = 'home'; tr = null; vis(); return; } tr = { kind: 0, at: performance.now(), to: 'home', out: .01, hold: 0, in: .8, ready: true, go: 0 }; },
-    /* 新しい会話：暗くしてから、別の景色で始める */
-    fresh() { S = pick(); pose = 'home'; tr = null; if (gl) load(); dim = still ? 1 : 0; dimTo = 1; vis(); },
-    talk() { pose = 'talk'; tr = null; if (still) vis(); },
+    /* 絵をもう一度、黒から出す */
+    home() { if (pose === 'home' && !tr) return; pose = 'home'; tr = null; dim = still ? 1 : 0; dimTo = 1; vis(); },
+    /* 新しい会話：別の景色で始める */
+    fresh() { S = pick(); pose = ''; if (gl) load(); sky.home(); },
+    /* 前の会話を開いた：絵は出さない */
+    talk() { pose = 'none'; tr = txt = null; draw(); },
     scene(id) { S = SCENES.find(s => s.id === id) || pick(); if (gl) { load(); if (still) vis(); } },
-    motion(k) { kind = k; }, dim(v) { dimTo = v; if (still) vis(); }, slow(v) { slow = !!v; }, show(v) { on = !!v; vis(); },
+    motion(k) { kind = k; }, show(v) { on = !!v; vis(); },
     stop() { dead = true; run(false); document.removeEventListener('visibilitychange', vis); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } gl = null; },
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run(false); gl = null; }); cv.addEventListener('webglcontextrestored', () => { if (!dead && setup()) vis(); });

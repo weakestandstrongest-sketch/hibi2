@@ -1343,17 +1343,15 @@ function aiHiHTML() {
   if (S) { try { const x = today(), now = nowMin(), cur = x.items.find(o => o.s <= now && o.e > now), nx = x.items.find(o => o.s > now); sub = cur ? `いまは ${cur.ev.title}（${hmM(cur.e)}まで）` : nx ? `つぎは ${hmM(nx.s)} ${nx.ev.title}` : x.items.length ? '今日の予定は、すべて終わりました' : '今日は、時間の決まった予定はありません'; } catch (e) {} }
   return `<h1>${hi}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}`;
 }
-/* 背景の夜の谷。送ると粒がほどけ、答えが始まると谷に戻る */
+/* 背景の夜の谷。送ると粒がほどけて動き、答えが始まると消えて、黒い画面だけになる */
 function skyOpen() {
   if (SKY || !window.HibiSky) return; const cv = $('#sky'); cv.hidden = false;
   let W = 0, H = 0; const fit = () => { if (innerWidth !== W) { W = innerWidth; H = 0; } if (innerHeight > H) { H = innerHeight; cv.style.height = H + 'px'; } }; fit(); addEventListener('resize', fit); // キーボードが出ても、絵は動かさない
-  SKY = HibiSky(cv, { fade: true, motion: 1 }); if (AIV.msgs.length) SKY.talk(); addEventListener('scroll', skyDim, { passive: true });
+  SKY = HibiSky(cv, { fade: true, motion: 1 }); if (AIV.msgs.length) SKY.talk();
 }
-// 文字が絵の上まで来たら、絵を暗くして読みやすくする
-function skyDim() { if (!SKY || tab !== 'ai') return; const l = AIV.msgs.length && $('#ai-msgs').lastElementChild, b = l ? l.getBoundingClientRect().bottom / innerHeight : 0; SKY.dim(b > .5 ? Math.max(.26, 1 - (b - .5) * 3.4) : 1); }
 function skySync() {
   if (!SKY) return; const l = AIV.msgs[AIV.msgs.length - 1];
-  if (AIV.busy && l && l.wait) return; SKY.answer(); SKY.slow(AIV.busy); skyDim();
+  if (AIV.busy && l && l.wait) return; SKY.answer();
 }
 // the same words as ひび手帳's 予定の画面
 const SHOW_JA = { both: 'カレンダーとタイムラインの両方に出します', cal: 'カレンダーにだけ出します（タイムラインには出ません）', tl: 'ルーティン：タイムラインにだけ出します' };
