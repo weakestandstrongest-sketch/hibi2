@@ -355,9 +355,11 @@ html.night body{background:#000}
 html.night :is(input[type=checkbox]){accent-color:#f0b45c}
 #sky{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
 html.night #ai{position:relative;z-index:1;max-width:560px;padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
-html.night.in-frame #ai{padding-top:66px}
-.ai-top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 22px;background:linear-gradient(#000 45%,transparent)}
-html.in-frame .ai-top{padding-top:8px}
+html.night.in-frame #ai{padding-top:calc(var(--st,0px) + 66px)}
+.ai-top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 22px;background:linear-gradient(#000 calc(100% - 28px),transparent)}
+html.in-frame .ai-top{padding-top:calc(var(--st,0px) + 8px)}
+#ai.lit .ai-top{background:none}#ai.lit .ai-top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}
+html.night #ai.lit .msg.me{background:rgba(20,20,24,.62)}
 .ai-top .icon-btn{width:44px;height:44px;border-radius:50%;color:var(--ink)}
 .ai-pill{min-width:0;min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:18px;font-size:14px;font-weight:600;color:var(--ink-2);position:relative}
 .ai-pill::before{content:"";position:absolute;inset:-4px 0}
@@ -1343,15 +1345,15 @@ function aiHiHTML() {
   if (S) { try { const x = today(), now = nowMin(), cur = x.items.find(o => o.s <= now && o.e > now), nx = x.items.find(o => o.s > now); sub = cur ? `いまは ${cur.ev.title}（${hmM(cur.e)}まで）` : nx ? `つぎは ${hmM(nx.s)} ${nx.ev.title}` : x.items.length ? '今日の予定は、すべて終わりました' : '今日は、時間の決まった予定はありません'; } catch (e) {} }
   return `<h1>${hi}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}`;
 }
-/* 背景の夜の谷。送ると粒がほどけて動き、答えが始まると消えて、黒い画面だけになる */
+/* 背景の夜の谷。送ると粒がはじけて、銀河・ブラックホール・光の海になり、上に色の光が広がる。答えが始まるともう一度はじけ、書き終わると黒い画面だけになる */
 function skyOpen() {
   if (SKY || !window.HibiSky) return; const cv = $('#sky'); cv.hidden = false;
   let W = 0, H = 0; const fit = () => { if (innerWidth !== W) { W = innerWidth; H = 0; } if (innerHeight > H) { H = innerHeight; cv.style.height = H + 'px'; } }; fit(); addEventListener('resize', fit); // キーボードが出ても、絵は動かさない
-  SKY = HibiSky(cv, { fade: true, motion: 1 }); if (AIV.msgs.length) SKY.talk();
+  SKY = HibiSky(cv, { fade: true, off: () => $('#ai').classList.remove('lit') }); if (AIV.msgs.length) SKY.talk();
 }
 function skySync() {
   if (!SKY) return; const l = AIV.msgs[AIV.msgs.length - 1];
-  if (AIV.busy && l && l.wait) return; SKY.answer();
+  if (AIV.busy && l && l.wait) return; if (AIV.busy) SKY.answer(); else SKY.end();
 }
 // the same words as ひび手帳's 予定の画面
 const SHOW_JA = { both: 'カレンダーとタイムラインの両方に出します', cal: 'カレンダーにだけ出します（タイムラインには出ません）', tl: 'ルーティン：タイムラインにだけ出します' };
@@ -1428,7 +1430,7 @@ const msgHTML = (m, mi) => m.rt ? `<div class="msg ai rt">${m.tool ? `<span clas
 function aiPaintMsgs(stick) {
   const el = $('#ai-msgs'); if (!el) return;
   el.innerHTML = AIV.msgs.map((m, i) => msgHTML(m, i)).join('');
-  $('#ai-sugg').hidden = AIV.msgs.length > 0; $('#ai').classList.toggle('has-msgs', AIV.msgs.length > 0); $('#ai-hi').innerHTML = aiHiHTML();
+  if (AIV.busy) $('#ai').classList.add('lit'); else if (!AIV.msgs.length || !SKY || !SKY.ok) $('#ai').classList.remove('lit'); $('#ai-sugg').hidden = AIV.msgs.length > 0; $('#ai').classList.toggle('has-msgs', AIV.msgs.length > 0); $('#ai-hi').innerHTML = aiHiHTML();
   const send = $('#ai-send'); if (send) { send.innerHTML = ico(AIV.busy ? 'stop' : 'up'); send.setAttribute('aria-label', AIV.busy ? '止める' : '送る'); }
   if (stick) scrollTo(0, document.documentElement.scrollHeight);
   skySync();
@@ -1456,8 +1458,8 @@ async function aiAsk(q, from) {
   AIV.busy = true; AIV.stopReq = false;
   const me = { who: 'me', text: q }, a = { who: 'ai', text: '', wait: true };
   AIV.msgs.push(me, a); if (SKY) SKY.send(from); aiPaintMsgs(true);
-  // すぐ答えられる質問でも、粒がほどけるのを待ってから答えを出す
-  const calm = SKY && SKY.ok && !matchMedia('(prefers-reduced-motion: reduce)').matches ? new Promise(ok => setTimeout(ok, 1150)) : null;
+  // すぐ答えられる質問でも、形になるのを見せてから答えを出す
+  const calm = SKY && SKY.ok && !matchMedia('(prefers-reduced-motion: reduce)').matches ? new Promise(ok => setTimeout(ok, 2350)) : null;
   try {
     const e = await aiBoot();
     if (!S) throw Object.assign(new Error(), { code: 'NO_DATA' });
@@ -1534,7 +1536,7 @@ Object.assign(ACT, {
   },
   cvOpen: async t => {
     if (AIV.busy || !AIV.engine) return; const id = t.dataset.id;
-    try { AIV.msgs = await aiHistory(id); AIV.base = null; try { localStorage.setItem(CONV_KEY, id); } catch (e) {} closeSheet(); if (SKY) SKY.talk(); aiPaintMsgs(true); } catch (e) { toast('この会話を開けませんでした'); }
+    try { AIV.msgs = await aiHistory(id); AIV.base = null; try { localStorage.setItem(CONV_KEY, id); } catch (e) {} closeSheet(); $('#ai').classList.remove('lit'); if (SKY) SKY.talk(); aiPaintMsgs(true); } catch (e) { toast('この会話を開けませんでした'); }
   },
   cvDel: async t => {
     if (AIV.busy || !AIV.engine) return; const id = t.dataset.id, now = AIV.engine.chat.current() === id;
@@ -1591,6 +1593,8 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState !== 'visible') return;
   render(); load();
 });
+// ホーム画面から開いたとき：時計の下まで画面を広げて、上のあきを受けとる
+addEventListener('message', e => { if (e.source === parent && e.data && e.data.type === 'hibi:edge') document.documentElement.style.setProperty('--st', (+e.data.top || 0) + 'px'); });
 addEventListener('pageshow', e => { if (e.persisted) load(); });
 addEventListener('focus', () => load());
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});

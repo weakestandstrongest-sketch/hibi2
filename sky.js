@@ -1,8 +1,8 @@
 /* まいにちのAIの背景「星の谷」：黒い画面に、光の粒だけで描く夜の谷。
    1. 山の地形は、景色ごとに1度だけ計算して画像にしておく（BAKE）
    2. 1粒ごとの明るさと色を、小さな画像に描く（SCENE）
-   3. その画像を読んで、1粒ずつ点として置く（DOTS）。送ったときは、この点が動いて別の形になり、答えが来ると消える
-   使いかた：const sky = HibiSky(canvas); sky.send({ x, y, w, h, text, font }); sky.answer(); sky.home(); sky.stop() */
+   3. その画像を読んで、1粒ずつ点として置く（DOTS）。送ると、この点がはじけて形を変え、色の光になり、最後にもう一度はじけて消える
+   使いかた：const sky = HibiSky(canvas); sky.send({ x, y, w, h, text, font }); sky.answer(); sky.end(); sky.home(); sky.stop() */
 (function () {
 const NOISE = `precision highp float;
 float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
@@ -82,12 +82,13 @@ const bakeSrc = s => NOISE + `#define TK ${s.tk}.\n` + TERRAIN + `uniform vec2 Q
 const sceneSrc = s => NOISE + U + 'uniform sampler2D D;float mt(vec2 u){vec2 t=(u-vec2(-1.35,-.40))/vec2(2.7,1.5);if(t.x<0.||t.x>1.||t.y<0.||t.y>1.)return -1.;vec4 c=texture2D(D,t);return c.a<.5?-1.:c.r*1.6;}\n' + PARTS + HEAD + s.src + `return l;}
 void main(){vec2 id=floor(gl_FragCoord.xy);vec2 u=((id+.5)*G*2.-R)/N;float b=h(id+71.3);vec2 p=(u-P.xy)/P.z;float V=length(p*vec2(.80,.64));
  vec2 q=p+K*.045*(.3+.7*b)*(vec2(f(p*2.300+T*.35),f(p*2.300-T*.3+7.))-.47);float l=V>1.25?0.:S(q);l*=ss(1.10,.50,V+(h(id)-.5)*.2)*P.w;l*=ss(.030,.085,l);gl_FragColor=vec4(tint,clamp(l/1.3,0.,1.));}`;
-/* 送ったときの形（X）：1 はじける 4 銀河 9 花火 10 ブラックホール 11 群れ 12 光の海 13 二重らせん 14 三つの玉 15 花 16 流星。
-   A=形になる 0→1、Z=消える 0→1、O=1 なら入力欄から粒がわき出る（絵が出ていないとき） */
-const DOTV = NOISE + `attribute vec2 a;uniform vec2 R,Q;uniform float T,G,N,X,A,Z,O;uniform sampler2D S0;varying vec3 vc;varying float vr,vs;
+/* 送ったあと：A はじける → M 銀河をまとったブラックホールと光の海になる（上には色の光 C）→ Z もう一度はじけて消える。
+   それぞれ 0→1。O=1 なら、粒は入力欄からわき出る（絵が出ていないとき） */
+const PAL = 'vec3 pal(float t){vec3 c=.5+.5*cos(6.2832*(t+vec3(.02,.36,.68)));c=mix(c,c*c,.55);return c*vec3(1.05,.86,1.18)+vec3(.02,.01,.05);}';
+const DOTV = NOISE + PAL + `attribute vec2 a;uniform vec2 R,Q;uniform float T,G,N,A,M,Z,O;uniform sampler2D S0;varying vec3 vc;varying float vr,vs;
 vec2 turn(vec2 v,float t){float c=cos(t),s=sin(t);return vec2(c*v.x-s*v.y,s*v.x+c*v.y);}
-void main(){vec2 id=a;float a1=h(id),b=h(id+71.3),h1=h(id+7.7),h2=h(id+23.1),h3=h(id+41.9);vec2 uv=(id+.5)/Q;vec4 c0=texture2D(S0,uv);float l=c0.a*1.3;vec3 c=c0.rgb;
- vec2 S=R/N,q=((id+.5)*G*2.-R)/N,o=vec2(S.x-.22,-S.y+.24),cc=vec2(0,.12);float am=0.,sz=1.;
+void main(){vec2 id=a;float a1=h(id),b=h(id+71.3),h1=h(id+7.7),h2=h(id+23.1),h3=h(id+41.9),h4=h(id+3.),h5=h(id+5.);vec4 c0=texture2D(S0,(id+.5)/Q);float l=c0.a*1.3;vec3 c=c0.rgb;
+ vec2 S=R/N,q=((id+.5)*G*2.-R)/N,o=vec2(S.x-.22,-S.y+.24);float sz=1.;
  l*=.92+.12*sin(T*(1.+a1*2.)+b*40.);
  float keep=step(.016,l)*step(a1,.10+l*2.300),r=.62*sqrt(clamp(l,0.,1.))*mix(.80,1.,b);r=max(r,.24);vec2 j=(vec2(b,h(id+13.7))-.5)*mix(.62,.05,ss(.15,.75,l));float v=keep*mix(.42,1.,clamp(l*1.400,0.,1.));
  if(keep<.5&&b>.9975){v=.15+.35*a1;r=.26;c=vec3(1);keep=1.;}
@@ -95,34 +96,32 @@ void main(){vec2 id=a;float a1=h(id),b=h(id+71.3),h1=h(id+7.7),h2=h(id+23.1),h3=
  q+=j*G*2./N;vec2 z=q;
  if(A>0.){
   if(O>.5){q=vec2((h1*2.-1.)*S.x*.80,-S.y+.16+.05*h2);o=vec2(0,-S.y+.1);v=.35+.9*h3;}
-  float u=clamp(A*1.4-h3*.4,0.,1.);am=ss(0.,1.,u);vec2 g=q;float gv=v;
-  if(X<1.5){float dd=length(q-o),dl=clamp(dd/(2.*S.y),0.,1.);u=clamp(A*1.45-dl*.45,0.,1.);am=1.-pow(1.-u,3.);vec2 dr=normalize(q-o+(vec2(h1,h2)-.5)*.6);vec2 e=q+dr*(.45+1.500*h1)+.22*vec2(sin(T*.8+h2*6.+q.y*3.),cos(T*.7+h1*6.+q.x*3.));g=mix(S*1.04*vec2(sin(e.x*1.25/S.x),sin(e.y*1.25/S.y)),S*1.04*(2.*vec2(h(id+3.),h(id+5.))-1.)+.05*vec2(sin(T+h2*9.),cos(T*.8+h1*9.)),.62);sz=1.+.7*am*h3*h3;}
-  else if(X<4.5){float rr=.05+.92*pow(h1,.62);float an=step(.5,h2)*3.1416-log(rr+.12)*2.6+(h3-.5)*(h(id+61.)+.35)*(2.3-.9*rr)+T*.24+.05*sin(T+h3*9.);g=turn(vec2(cos(an),sin(an)*.46)*rr,.32)+cc+(vec2(h(id+3.),h(id+5.))-.5)*.13;gv=(.45+.75*exp(-rr*3.))*(.6+.6*h3);if(rr<.30)c=mix(c,vec3(1.,.86,.66),am*.7);}
-  else if(X<9.5){float k=floor(h1*5.),cy=T*.34+k*.2,n0=floor(cy),t=fract(cy)*2.6;vec2 ct=vec2((h(vec2(k*7.+1.,n0))-.5)*1.05,-.05+.72*h(vec2(n0,k*5.+2.)));float ry=floor(h3*84.),cz=2.*h(vec2(ry,k+n0*3.))-1.,an=6.2832*h(vec2(ry+.5,k+n0*7.)),sy=sqrt(1.-cz*cz),br=(.80+.30*h(vec2(k,n0+9.)))*(.82+.25*h(vec2(ry,5.))),lg=h2*h2;vec2 d=vec2(cos(an)*sy,cz);float tt=t-.34;if(tt<0.){g=vec2(ct.x*(.6+.4*t/.34),mix(-S.y,ct.y,1.-pow(1.-t/.34,2.)))-vec2(0,.22*h2*h2);gv=.9*step(h3,.10)*(1.-h2);}else{float tl=max(0.,tt-lg*.42);g=ct+d*br*.54*(1.-exp(-2.8*tl))-vec2(0,.085*tl*tl)+(vec2(h(id+3.),h(id+5.))-.5)*.008;gv=1.6*exp(-tt*1.15)*(1.-.85*lg)*(.55+.65*h(id+floor(T*9.)));sz=1.45-.7*lg-.2*tt;}float w=h(vec2(k,n0+3.));vec3 tn=w<.4?vec3(1.,.80,.50):w<.7?vec3(1.,.97,.92):vec3(.70,.84,1.);c=mix(c,tn,am);}
-  else if(X<10.5){float ph=step(.76,h3);float rr=.34+.62*pow(h1,1.9),an=6.2832*h2+T*.62/pow(rr,1.3);vec2 ds=vec2(cos(an)*rr,sin(an)*rr*.24);g=turn(ds,-.22);gv=(1.25-1.05*pow(h1,.8))*(.75-.55*cos(an+.3))*1.25;if(sin(an)>0.&&length(ds)<.285)gv=0.;if(ph>.5){float a2=6.2832*h2+T*.5;float hr=.285+.05*pow(h1,3.);g=vec2(cos(a2),sin(a2))*hr;gv=(1.15-.55*cos(a2+.4))*(1.-.6*h1);}g+=cc;c=mix(c,mix(vec3(1.,.95,.86),vec3(1.,.62,.28),ss(0.,.7,h1)),am);}
-  else if(X<11.5){float s=h1*2.6;vec2 b0=vec2(.50*sin(T*.75+s)+.16*sin(T*1.7+s*1.9),.42*sin(T*1.02+s*1.25+1.)+.10*sin(T*1.9-s*2.3));float wd=.075+.23*pow(.5+.5*sin(T*1.1+s*2.4),2.);vec2 e=vec2(h2+h(id+3.)+h(id+9.)-1.5,h(id+5.)+h(id+15.)+h(id+27.)-1.5);g=b0+cc+e*wd*vec2(1.5,1.)+.02*vec2(sin(T*5.+h3*40.),cos(T*6.+h2*40.));gv=.10+.55*h3*h3+.012/wd;}
-  else if(X<12.5){float gx=floor(h1*96.)/96.*2.-1.,gz=(floor(h2*52.)+fract(T*0.))/52.;float d=.62+4.2*gz*gz,X0=gx*2.6;float Y=.20*sin(X0*1.7+T*1.25)+.13*sin(d*3.1-T*1.7+X0*.8)+.07*sin(X0*4.1-T*2.1+d*2.);g=vec2(X0/d,(-.60+Y)/d+.18);gv=(.16+1.5*ss(-.05,.34,Y))*ss(5.,1.1,d);sz=mix(1.,clamp(1.5/d,.55,1.8),am);c=mix(c,mix(vec3(.62,.78,1.),vec3(1.),ss(-.1,.25,Y)),am);}
-  else if(X<13.5){float y=h1*2.-1.,rg=step(.70,h3);if(rg>.5)y=(floor(h1*26.)+.5)/13.-1.;float an=y*4.6+T*1.15+step(.5,h2)*3.1416,x=cos(an),dp=sin(an);if(rg>.5){float k=2.*h(id+3.)-1.;x*=k;dp*=k;}g=vec2(x*.27*(1.+.16*dp)+.022*(h(id+5.)-.5),y*.86+.020*(h(id+9.)-.5));g=turn(g,-.30)+cc;gv=(rg>.5?.42:.95)*(.45+.55*dp*.9+.2);sz=mix(1.,1.+.35*dp,am);if(rg<.5)c=mix(c,h2>.5?vec3(1.,.84,.58):vec3(.86,.92,1.),am);}
-  else if(X<14.5){float k=floor(h1*3.)-1.,w=max(0.,sin(T*2.7-k*.85));float cy=2.*h2-1.,sy=sqrt(1.-cy*cy),an=6.2832*h3+T*(.9+.2*k);vec3 s=vec3(cos(an)*sy,cy,sin(an)*sy);float rd=.135*(1.+.10*w);g=vec2(k*.40,.12+.13*w)+s.xy*rd;gv=(.05+.62*pow(.5+.5*dot(s,vec3(-.42,.62,.66)),2.2))*(.55+.75*w);if(h(id+3.)>.94){g+=s.xy*.09;gv*=.6;}}
-  else if(X<15.5){float ly=floor(h3*3.),a0=6.2832*h2,np=5.+ly,rd=pow(h1,.42),pt=pow(abs(cos(a0*np*.5)),.55);float op=.86+.14*sin(T*1.3-ly*.8),R0=(.92-.27*ly)*op;g=turn(vec2(cos(a0),sin(a0))*rd*(.10+.90*pt)*R0*.80,T*(ly<.5?.14:ly<1.5?-.17:.22)+ly*.5);g=vec2(g.x,g.y*.94)+cc;gv=(.16+.95*pow(rd,5.))*(.75+.25*ly);c=mix(c,mix(vec3(1.,.80,.52),vec3(1.,.95,.95),ss(.12,.6,length(g-cc))),am);}
-  else{float m0=floor(h1*90.),sp=.24+.34*h(vec2(m0,4.)),cy=T*sp+h(vec2(m0,7.)),n0=floor(cy),t=fract(cy);vec2 dr=vec2(-.50,-.866);vec2 hd=vec2((h(vec2(m0,n0+1.))*2.-1.)*1.5+.55,S.y+.35)+dr*t*(2.*S.y+1.1);float ln=.16+.42*h(vec2(m0,11.));g=hd-dr*h2*h2*ln+vec2(.866,-.5)*(h3-.5)*.012*(1.-h2);gv=1.45*pow(1.-h2,1.6)*(.45+.55*h(vec2(m0,13.)));sz=mix(1.,1.45-.8*h2,am);}
-  z=mix(q,g,am);if(X>1.5){vec2 k=X<10.5&&X>9.5?vec2(5.):vec2(2.6);z=cc+turn(z-cc,am*(1.-am)*(X>8.5&&X<9.5||X>15.5?.6:k.x)*(O>.5?.12:1.));}
-  v=mix(v,gv,am);if(O>.5)v*=ss(0.,.12,u);v*=1.+.5*am*(1.-am);
-  if(Z>0.){float e=clamp(Z*1.35-h1*.35,0.,1.);
-   if(X>9.5&&X<10.5){z=cc+turn(z-cc,e*e*4.)*(1.-ss(0.,.85,e));}
-   else if(X>11.5&&X<12.5)z.y-=e*e*.7;
-   else if(X>10.5&&X<11.5)z+=e*e*vec2(1.7,.55+h2*.5);
-   else if(X>13.5&&X<14.5)z.y+=e*e*(.3+.8*h3);
-   else if(X>15.5)z+=e*.0;
-   else z+=normalize(z-cc+.0001)*e*e*(.25+.8*h3)+vec2(0,.12*e);
-   v*=1.-ss(.25,1.,e);}
+  // はじける
+  float dl=clamp(length(q-o)/(2.*S.y),0.,1.),u=clamp(A*1.45-dl*.45,0.,1.),am=1.-pow(1.-u,3.);vec2 dr=normalize(q-o+(vec2(h1,h2)-.5)*.6),e=q+dr*(.45+1.500*h1)+.22*vec2(sin(T*.8+h2*6.+q.y*3.),cos(T*.7+h1*6.+q.x*3.));
+  vec2 g=mix(S*1.04*vec2(sin(e.x*1.25/S.x),sin(e.y*1.25/S.y)),S*1.04*(2.*vec2(h4,h5)-1.),.62);z=mix(q,g,am);sz=1.+.7*am*h3*h3;v=mix(v,.28+.8*h3,am);if(O>.5)v*=ss(0.,.12,u);v*=1.+.7*am*(1.-am)*4.*.5;
+  // 銀河をまとったブラックホールと、その下の光の海
+  if(M>0.){float w=h(id+77.),gv=0.,gs=1.;vec3 gc=vec3(1);vec2 cc=vec2(0,.24);
+   if(w<.36){float gx=floor(h1*92.)/92.*2.-1.,gz=floor(h2*46.)/46.,d=.62+4.2*gz*gz,X=gx*2.6,Y=.20*sin(X*1.7+T*1.25)+.13*sin(d*3.1-T*1.7+X*.8)+.07*sin(X*4.1-T*2.1+d*2.);g=vec2(X/d,(-.56+Y)/d-.52);gv=(.22+1.5*ss(-.05,.34,Y))*ss(5.,1.1,d);gs=clamp(1.5/d,.6,1.8);
+    gc=mix(vec3(.50,.70,1.),vec3(1.),ss(-.1,.25,Y));float hot=exp(-pow(g.x/(.10+.20*(-.52-g.y)),2.));gc=mix(gc,vec3(1.,.72,.40),hot);gv*=1.+.9*hot;}
+   else{float ph=step(.80,h3),rr=.31+.80*pow(h1,1.30),an;if(ph>.5){an=6.2832*h2+T*.5;g=vec2(cos(an),sin(an))*(.265+.045*pow(h1,3.));gv=(1.15-.55*cos(an+.4))*(1.-.6*h1);gc=mix(vec3(1.,.95,.86),vec3(1.,.66,.32),h1);}
+    else{an=step(.5,h2)*3.1416-log(rr+.10)*2.5+(h3-.4)*(h4+.32)*(3.3-1.6*rr)+T*.34+.10*T/rr*.3;vec2 ds=vec2(cos(an)*rr,sin(an)*rr*.34);g=turn(ds,.30)+(vec2(h4,h5)+vec2(h2,a1)-1.)*.13*rr;gv=(1.20-.85*ss(.32,1.,rr))*(.8-.35*cos(an));if(sin(an)>0.&&length(ds)<.265)gv=0.;gc=mix(vec3(1.,.70,.36),vec3(.80,.88,1.),ss(.36,.72,rr));}
+    g+=cc;}
+   u=clamp(M*1.4-h5*.4,0.,1.);am=ss(0.,1.,u);z=mix(z,g,am);z=cc+turn(z-cc,am*(1.-am)*1.9);v=mix(v,gv,am);sz=mix(sz,gs,am);c=mix(c,gc,am);}
+  // もう一度はじける。上の光の色が、すこしうつる
+  if(Z>0.){float e2=clamp(Z*1.30-h1*.30,0.,1.),k=1.-pow(1.-e2,3.);vec2 d2=normalize(z-vec2(0,.05)+(vec2(h4,h5)-.5)*.7);z+=d2*k*(.35+1.500*h2+1.1*h3*h3)-vec2(0,.22*e2*e2);v=(v*(1.-ss(0.,.3,e2))+(.35+1.1*h3)*ss(0.,.12,e2))*(1.-ss(.32,1.,e2));sz=mix(sz,1.+.9*h3*h3,ss(0.,.3,e2));c=mix(c,pal(T*.055+z.x*.16+.16*h2)*1.4+.2,.65*ss(0.,.3,e2)*step(h5,.6));}
  }
  gl_Position=vec4(z*N/R,0.,1.);vr=r*G*sz;vs=2.*vr+3.;gl_PointSize=vs;vc=c*v*vec3(.965,.975,1.);}`;
+/* 考えているあいだ、画面の上にひろがる色の光。ゆっくり色が移りかわり、光の中に細かい粒がまたたく */
+const GLOW = NOISE + PAL + `uniform vec2 R;uniform float T,G,N,C;void main(){vec2 p=(gl_FragCoord.xy*2.-R)/N,S=R/N;float d=S.y-p.y,w=n(vec2(p.x*1.1+T*.10,T*.23))+.5*n(vec2(p.x*2.6-T*.16,T*.31+4.));
+ float ed=(.62+.80*w)*(.55+.45*C)+.05*sin(T*1.3),a=exp(-pow(d/ed,1.5)*1.7);float t=T*.055+p.x*.075+.24*f(vec2(p.x*.55+T*.05,d*.7-T*.09));vec3 c=pal(t);c=mix(c,pal(t+.13),ss(.1,1.4,d+w*.5)*.7);
+ vec2 k=floor(gl_FragCoord.xy/G),q=(fract(gl_FragCoord.xy/G)-.5);float tw=h(k+3.),sp=step(.86,tw)*ss(.42,.12,length(q))*(.4+.6*sin(T*(1.+tw*9.)+tw*400.));
+ float s=C;vec3 o=(c*a*.66+c*a*max(sp,0.)*.9)*s;o+=(h(gl_FragCoord.xy+fract(T)*61.)-.5)/200.*step(.004,a*s);gl_FragColor=vec4(o,1.);}`;
+
 const DOTF = 'precision highp float;varying vec3 vc;varying float vr,vs;void main(){float d=length((gl_PointCoord-.5)*vs);gl_FragColor=vec4(vc*smoothstep(vr+.9,vr-.9,d),1.);}';
 /* 打った文字の粒：入力欄から空へのぼる */
 const TXV = NOISE + `attribute vec2 a;uniform vec2 R;uniform float T,G,N,X,E,F;varying vec3 vc;varying float vr,vs;void main(){float h1=h(a+3.),h2=h(a+17.),h3=h(a+29.);vec2 S=R/N,q=(a*2.-R)/N;float u=clamp((E-.30*(q.x/S.x*.5+.5)-.25*h1)/1.25,0.,1.);float e=u*u*(3.-2.*u);
  vec2 g=vec2(0,.12)+vec2(cos(h2*6.28),sin(h2*6.28))*.5*sqrt(h1);
- vec2 z=mix(q,g,e)+vec2(sin(e*5.+h2*6.),cos(e*4.+h1*6.)*.5)*.26*e*(1.-e)*(.4+h3);float v=1.-ss(.55,1.,u);v*=F;
+ vec2 z=mix(q,g,e)+vec2(sin(e*5.+h2*6.),cos(e*4.+h1*6.)*.5)*.26*e*(1.-e)*(.4+h3);float v=(1.-ss(.55,1.,u))*F;
  gl_Position=vec4(z*N/R,0.,1.);vr=G*mix(.26,.40,e)*(.7+.6*h3);vs=2.*vr+3.;gl_PointSize=vs;vc=vec3(1.,.985,.96)*v;}`;
 
 const store = { get: () => { try { return JSON.parse(localStorage.getItem('mainichi.sky') || '[]'); } catch (e) { return []; } }, set: v => { try { localStorage.setItem('mainichi.sky', JSON.stringify(v)); } catch (e) {} } };
@@ -135,8 +134,8 @@ function pick() {
 }
 window.HibiSky = function (cv, opt = {}) {
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let gl = null, dead = false, S = SCENES.find(s => s.id === opt.scene) || pick(), kind = opt.motion || 1;
-  let P = {}, tex, W = 0, H = 0, G = 3, N = 1, w = 0, h = 0, cells = 0, T = 10 + Math.random() * 40, K = 0, pose = 'home', tr = null, txt = null, dim = still || !opt.fade ? 1 : 0, dimTo = 1, on = true, raf = 0, last = 0, drew = 0;
+  let gl = null, dead = false, S = SCENES.find(s => s.id === opt.scene) || pick();
+  let P = {}, tex, W = 0, H = 0, G = 3, N = 1, w = 0, h = 0, cells = 0, T = 10 + Math.random() * 40, K = 0, pose = 'home', tr = null, txt = null, dim = still || !opt.fade ? 1 : 0, dimTo = 1, on = true, calm = false, raf = 0, last = 0, drew = 0;
   const mk = (vs, fs) => {
     const p = gl.createProgram();
     for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) console.error('sky', gl.getShaderInfoLog(o)); gl.attachShader(p, o); }
@@ -152,7 +151,7 @@ window.HibiSky = function (cv, opt = {}) {
   function setup() {
     gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' });
     if (!gl || gl.getParameter(gl.MAX_VERTEX_TEXTURE_IMAGE_UNITS) < 2) { gl = null; return false; }
-    tex = {}; P = { dot: mk(DOTV, DOTF), txt: mk(TXV, DOTF) }; tex.tri = buf(new Float32Array([-1, -1, 3, -1, -1, 3])); W = 0;
+    tex = {}; P = { dot: mk(DOTV, DOTF), txt: mk(TXV, DOTF), glow: mk(VERT, GLOW) }; tex.tri = buf(new Float32Array([-1, -1, 3, -1, -1, 3])); W = 0;
     load(); return true;
   }
   function load() {
@@ -172,21 +171,24 @@ window.HibiSky = function (cv, opt = {}) {
   function scene(t, q) { from(tex.tri); gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, t.b); gl.viewport(0, 0, w, h); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.land.t); use(P.scene, { R: [W, H], Q: [w, h], T, K, G, N, P: place(q), D: 0 }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   function draw() {
     if (!gl || !size()) return;
-    let A = 0, Z = 0, X = 0;
+    let A = 0, M = 0, C = 0, Z = 0; const lerp = (e, a, d) => Math.max(0, Math.min(1, (e - a) / d)), sm = x => x * x * (3 - 2 * x);
     if (tr) {
-      const E = (performance.now() - tr.at) / 1000; X = tr.kind;
-      if (tr.go == null && tr.ready && E > tr.out + tr.hold) tr.go = E;
-      A = Math.min(1, E / tr.out); if (tr.go != null) { Z = Math.min(1, (E - tr.go) / tr.in); if (Z >= 1) { tr = null; pose = 'none'; } }
+      const E = (performance.now() - tr.at) / 1000;
+      if (tr.z == null && tr.ready && E > 2.3) tr.z = E; // 答えが早く来ても、形が見えるまでは待つ
+      A = lerp(E, 0, .85); M = lerp(E, .62, 1.05); C = sm(lerp(E, .5, 1.5)); if (tr.z != null) Z = lerp(E, tr.z, 1.3);
+      if (tr.over && Z >= 1 && tr.off == null) tr.off = E; // 色の光は、答えを書き終わるまで残る
+      if (tr.off != null) { const u = lerp(E, tr.off, 1.1); C *= 1 - sm(u); if (u >= 1) { tr = null; pose = 'none'; A = 0; if (opt.off) opt.off(); } }
     }
-    if (pose !== 'none' || tr) scene(tex.a, 'home');
+    const dots = pose !== 'none' || tr && Z < 1; calm = !!tr && (!dots || M >= 1 && Z <= 0); if (dots) scene(tex.a, 'home');
     gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
-    if (pose !== 'none' || tr) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.a.t); from(tex.grid); use(P.dot, { R: [W, H], Q: [w, h], T, G, N, X, A, Z, O: tr && tr.none ? 1 : 0, S0: 0 }); gl.drawArrays(gl.POINTS, 0, cells); }
+    if (tr && C > 0) { from(tex.tri); use(P.glow, { R: [W, H], T, G, N, C }); gl.drawArrays(gl.TRIANGLES, 0, 3); }
+    if (dots) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.a.t); from(tex.grid); use(P.dot, { R: [W, H], Q: [w, h], T, G, N, A, M, Z, O: tr && tr.none ? 1 : 0, S0: 0 }); gl.drawArrays(gl.POINTS, 0, cells); }
     if (txt) { const e = (performance.now() - txt.at) / 1000, f = Math.max(0, 1 - e / 2.2); if (f <= 0) { gl.deleteBuffer(txt.b); txt = null; } else { from(txt.b); use(P.txt, { R: [W, H], T, G, N, X: 1, E: e, F: f }); gl.drawArrays(gl.POINTS, 0, txt.n); } }
   }
   function loop(n) {
     raf = requestAnimationFrame(loop);
-    const busy = tr || Math.abs(dimTo - dim) > .01, gap = tr && tr.go == null && (n - tr.at) / 1000 > tr.out + .1 ? 30 : busy ? 0 : 62; if (n - drew < gap - 4) return;
-    const e = Math.min(.25, (n - last) / 1000); last = drew = n; const k = tr && tr.go == null ? 1 : 0; K += (k - K) * Math.min(1, e * 2.4); T += e * (1 + K * 1.4); dim += (dimTo - dim) * Math.min(1, e * 4); draw(); if (pose === 'none' && !tr && !txt) run(false); // 絵が出ていないあいだは、何も動かさない（電池）
+    const busy = tr || Math.abs(dimTo - dim) > .01, gap = calm ? 30 : busy ? 0 : 62; if (n - drew < gap - 4) return;
+    const e = Math.min(.25, (n - last) / 1000); last = drew = n; T += e; dim += (dimTo - dim) * Math.min(1, e * 4); draw(); if (pose === 'none' && !tr && !txt) run(false); // 絵が出ていないあいだは、何も動かさない（電池）
   }
   const run = v => { v = v && !dead && !!gl; if (still) { if (v) { dim = dimTo; draw(); } return; } if (v && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } else if (!v && raf) { cancelAnimationFrame(raf); raf = 0; } };
   const vis = () => run(on && document.visibilityState === 'visible');
@@ -198,9 +200,11 @@ window.HibiSky = function (cv, opt = {}) {
   const sky = {
     get id() { return S.id; }, get ok() { return !!gl; }, scenes: SCENES.map(s => s.id),
     /* 送った：粒がほどけて、別の形になる（答えがくるまで、そのまま）。絵が出ていないときは、入力欄から粒がわき出る */
-    send(o) { if (!gl || still) { pose = 'none'; draw(); return; } size(); const g = grains(o); if (g) txt = { b: buf(g), n: g.length / 2, at: performance.now() }; tr = { kind, at: performance.now(), none: pose === 'none' || !!tr, out: { 1: .95, 4: 1.3, 9: .9, 10: 1.5 }[kind] || 1.25, hold: .35, in: { 9: 1.1, 10: 1.1 }[kind] || .95, ready: false, go: null }; pose = 'none'; dim = dimTo = 1; vis(); },
-    /* 答えが始まった：粒は消えて、黒い画面になる */
+    send(o) { if (!gl || still) { pose = 'none'; draw(); return; } size(); const g = grains(o); if (g) txt = { b: buf(g), n: g.length / 2, at: performance.now() }; tr = { at: performance.now(), none: pose === 'none' || !!tr, ready: false, over: false, z: null, off: null }; pose = 'none'; dim = dimTo = 1; vis(); },
+    /* 答えが始まった：形がもう一度はじけて消える。上の色の光は残る */
     answer() { if (tr) tr.ready = true; },
+    /* 答えが終わった：色の光も消えて、黒い画面になる */
+    end() { if (tr) tr.ready = tr.over = true; },
     /* 絵をもう一度、黒から出す */
     home() { if (pose === 'home' && !tr) return; pose = 'home'; tr = null; dim = still ? 1 : 0; dimTo = 1; vis(); },
     /* 新しい会話：別の景色で始める */
@@ -208,7 +212,7 @@ window.HibiSky = function (cv, opt = {}) {
     /* 前の会話を開いた：絵は出さない */
     talk() { pose = 'none'; tr = txt = null; draw(); },
     scene(id) { S = SCENES.find(s => s.id === id) || pick(); if (gl) { load(); if (still) vis(); } },
-    motion(k) { kind = k; }, show(v) { on = !!v; vis(); },
+    show(v) { on = !!v; vis(); },
     stop() { dead = true; run(false); document.removeEventListener('visibilitychange', vis); if (gl) { const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); } gl = null; },
   };
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); run(false); gl = null; }); cv.addEventListener('webglcontextrestored', () => { if (!dead && setup()) vis(); });
