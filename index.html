@@ -348,6 +348,59 @@ html.in-frame #app,html.in-frame .page{padding-top:40px}
 .composer .send{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:#fff}
 .composer .send .ico{width:20px;height:20px;stroke-width:2.4}
 .composer .send:disabled{opacity:.35}
+/* ---- AIの画面「星の谷」：いつも黒。うしろに、光の粒で描く夜の谷（sky.js）---- */
+html.night.night.night{--bg:#000;--surface:#17171a;--surface-2:#1f1f23;--ink:#f3f2ef;--ink-2:#b9b8b4;--ink-3:#8f8e8a;--line:#2b2b2f;--sep-strong:rgba(255,255,255,.16);--accent:#f3f2ef;--sun:#f2a08f;--overlay:rgba(0,0,0,.6);--shadow:none;color-scheme:dark;background:#000}
+html.night :is(.btn.primary,.composer .send,.seg button[aria-checked="true"]){color:#0b0b0c}
+html.night body{background:#000}
+html.night :is(input[type=checkbox]){accent-color:#f0b45c}
+#sky{position:fixed;left:0;top:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+html.night #ai{position:relative;z-index:1;max-width:560px;padding-top:calc(env(safe-area-inset-top,0px) + 70px)}
+html.night.in-frame #ai{padding-top:66px}
+.ai-top{position:fixed;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 22px;background:linear-gradient(#000 45%,transparent)}
+html.in-frame .ai-top{padding-top:8px}
+.ai-top .icon-btn{width:44px;height:44px;border-radius:50%;color:var(--ink)}
+.ai-pill{min-width:0;min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:18px;font-size:14px;font-weight:600;color:var(--ink-2);position:relative}
+.ai-pill::before{content:"";position:absolute;inset:-4px 0}
+.ai-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-pill .ico{width:14px;height:14px;flex:none;stroke-width:2.2}
+.ai-hi{padding:22px 10px 0}
+.ai-hi h1{margin:0;font-size:27px;line-height:1.35;font-weight:600;letter-spacing:.01em}
+.ai-hi p{margin:5px 0 0;font-size:15px;color:var(--ink-2);line-height:1.6;overflow-wrap:anywhere}
+html.night .ai-card{margin:18px 0 0;padding:14px 16px 16px;border-radius:20px;background:rgba(20,20,23,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+html.night .ai-card.slim{background:none;box-shadow:none;padding:0 10px;margin-top:8px}
+html.night .ai-card.slim b{color:var(--ink-3)}
+html.night .ai-card .btn{border-radius:22px;min-height:44px}
+html.night .ai-card .bar{height:3px}
+html.night .ai-hi+#ai-card{margin-bottom:0}
+html.night .has-msgs .ai-hi{display:none}
+html.night .has-msgs .ai-card{margin:0 0 18px}
+html.night .msgs{gap:18px;padding:0 6px calc(var(--cp,64px) + 40px)}
+html.night .msg{font-size:16px;line-height:1.75}
+html.night .msg.me{align-self:flex-end;max-width:82%;padding:9px 16px;border-radius:20px;background:#1f1f23;color:var(--ink);line-height:1.6;box-shadow:none}
+html.night #ai .msg.ai{color:var(--ink);padding:0;width:100%}
+html.night #ai .msg.ai.err{color:var(--sun)}
+html.night .msg.asking{background:rgba(23,23,26,.92)!important;padding:16px!important;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+html.night #ai .msg.ai.wait:not(.asking){width:auto;margin-left:-12px;padding:4px 14px;border-radius:18px;background:rgba(0,0,0,.92)}
+html.night .msg.ai.wait .th{background:linear-gradient(90deg,#77767a 30%,#fff 50%,#77767a 70%) 0 0/300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:think 2.2s linear infinite}
+@keyframes think{from{background-position:100% 0}to{background-position:0 0}}
+html.night .msg .src{margin-top:10px}html.night .msg .src span{background:rgba(255,255,255,.09);font-weight:500;padding:3px 10px}
+.m-act{display:flex;gap:2px;margin:6px 0 0 -11px;white-space:normal}
+.m-act button{width:44px;height:40px;display:grid;place-items:center;color:var(--ink-3);border-radius:12px}.m-act .ico{width:18px;height:18px}
+html.night .composer{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 70px);flex-direction:column;align-items:center;gap:10px}
+html.night.embed .composer{bottom:max(12px,env(safe-area-inset-bottom,0px))}
+html.night.embed.nbar .composer{bottom:12px}
+html.night .composer form{width:min(536px,100%);padding:6px 6px 6px 18px;background:rgba(28,28,31,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+html.night .composer form:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+html.night .composer .send{width:40px;height:40px}
+html.night .sugg{pointer-events:auto;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;width:calc(100% + 24px);margin:0;padding:0 12px;scrollbar-width:none;justify-content:flex-start}
+html.night .sugg::-webkit-scrollbar{display:none}
+html.night .sugg button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:rgba(28,28,31,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-weight:500;font-size:14px;color:var(--ink-2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.night #toast{background:#f3f2ef;color:#0b0b0c}
+html.night .sheet{background:#0f0f11;--bg:#0f0f11}
+.cv-li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.cv-li:last-child{border:0}
+.cv-li .o{flex:1;min-width:0;padding:12px 0}.cv-li .o b{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-li .o small{color:var(--ink-3);font-size:12.5px}
+.cv-li .x{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-3)}.cv-li .x .ico{width:18px;height:18px}
+.cv-li.on .o b{font-weight:700}
+@media (prefers-reduced-motion:reduce){html.night .msg.ai.wait .th{animation:none;color:var(--ink-3)}}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);z-index:20;transform:translate(-50%,20px);opacity:0;pointer-events:none;
   max-width:calc(100% - 32px);padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:13.5px;transition:opacity .25s,transform .25s}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -355,7 +408,7 @@ html.in-frame #app,html.in-frame .page{padding-top:40px}
 .mdl span{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.mdl small{color:var(--ink-3);font-size:12px}
 .mdl i{width:20px;color:var(--accent)}.mdl i .ico{width:20px;height:20px}
 </style>
-<script>if (window.parent !== window) document.documentElement.classList.add('in-frame'); /* in ひび手帳's sheet: no notch gap at the top */</script>
+<script>if (window.parent !== window) document.documentElement.classList.add('in-frame'); if (/[?&]embed=1\b/.test(location.search)) document.documentElement.classList.add('embed'); if (/[?&]nb=1\b/.test(location.search)) document.documentElement.classList.add('nbar'); /* 下に3つのボタンがある */ if (/[?&](embed=1|tab=ai)\b/.test(location.search)) document.documentElement.classList.add('night'); /* in ひび手帳's sheet: no notch gap at the top */</script>
 </head>
 <body>
 <div id="splash" aria-hidden="true"><i class="sp-star" style="left:12%;top:14%;--s:3px;animation-delay:0.05s"></i><i class="sp-star" style="left:26%;top:8%;--s:2px;animation-delay:0.10s"></i><i class="sp-star" style="left:41%;top:18%;--s:4px;animation-delay:0.15s"></i><i class="sp-star" style="left:58%;top:10%;--s:2px;animation-delay:0.20s"></i><i class="sp-star" style="left:73%;top:16%;--s:3px;animation-delay:0.25s"></i><i class="sp-star" style="left:88%;top:7%;--s:2px;animation-delay:0.30s"></i><i class="sp-star" style="left:18%;top:30%;--s:2px;animation-delay:0.35s"></i><i class="sp-star" style="left:34%;top:36%;--s:3px;animation-delay:0.40s"></i><i class="sp-star" style="left:64%;top:28%;--s:2px;animation-delay:0.45s"></i><i class="sp-star" style="left:82%;top:33%;--s:4px;animation-delay:0.50s"></i><i class="sp-star" style="left:50%;top:24%;--s:2px;animation-delay:0.55s"></i><i class="sp-star" style="left:8%;top:44%;--s:3px;animation-delay:0.60s"></i><i class="sp-star" style="left:93%;top:46%;--s:2px;animation-delay:0.65s"></i><i class="sp-star" style="left:28%;top:52%;--s:2px;animation-delay:0.70s"></i><i class="sp-star" style="left:71%;top:50%;--s:3px;animation-delay:0.75s"></i><svg viewBox="80 110 352 320">
@@ -372,7 +425,7 @@ html.in-frame #app,html.in-frame .page{padding-top:40px}
 (function () {
   var el = document.getElementById('splash'), off = false;
   try { off = localStorage.getItem('kyou.splash') === 'off'; } catch (e) {}
-  if (off || (navigator.webdriver && !/[?&]splash\b/.test(location.search))) { el.remove(); return; }
+  if (off || document.documentElement.classList.contains('night') || (navigator.webdriver && !/[?&]splash\b/.test(location.search))) { el.remove(); return; }
   // a Home Screen app starts below the status bar: lift the animation so it sits in the middle of the whole screen
   var sa = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches), gap = screen.height - window.innerHeight;
   if (sa && gap > 0 && gap < 120) el.style.paddingBottom = gap + 'px';
@@ -390,6 +443,7 @@ html.in-frame #app,html.in-frame .page{padding-top:40px}
 })();
 </script>
 <div id="app"></div>
+<canvas id="sky" aria-hidden="true" hidden></canvas>
 <div id="ai" class="page" hidden></div>
 <!-- the bottom bar of communication (Jam): a round glass bar whose highlight slides over with a little stretch -->
 <nav id="tabbar" aria-label="画面の切り替え"><ul>
@@ -398,6 +452,7 @@ html.in-frame #app,html.in-frame .page{padding-top:40px}
   <li><button class="tb" data-act="tab" data-tab="ai"></button></li>
 </ul></nav>
 <div id="toast" role="status"></div>
+<script src="sky.js"></script>
 <script>
 (() => {
 'use strict';
@@ -461,6 +516,11 @@ const IC = {
   right:'<path d="m9 18 6-6-6-6"/>',
   camera:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
   cal:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  copy:'<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.500 8.500V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v5.500a3 3 0 0 0 3 3h1.500"/>',
+  again:'<path d="M19.500 12a7.500 7.500 0 1 1-2.200-5.300L19.500 9M19.500 4.500V9H15"/>',
+  lines:'<path d="M4 8.500h16M4 15.500h10"/>',
+  down:'<path d="m6 9.500 6 6 6-6"/>',
+  bin:'<path d="M4.500 7h15M9.500 7V4.500h5V7M6.500 7l.8 12.500h9.400L17.500 7"/>',
   list:'<circle cx="5" cy="6" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="5" cy="18" r="1.6"/><path d="M10 6h10M10 12h10M10 18h7"/>',
   journal:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/>',
   wave:'<path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 7v10M21 12h0"/>',
@@ -773,7 +833,7 @@ function setData(s, at, src, fid, o) {
   S = pick(s, o); D = { S, at, got: Date.now(), src, fid, v: DATA_V };
   dataIdbPut(D);
   if (!lsSet(DATA_KEY, D)) { try { localStorage.removeItem(DATA_KEY); } catch (e) {} }
-  applyTheme();
+  applyTheme(); const hi = $('#ai-hi'); if (hi) hi.innerHTML = aiHiHTML();
 }
 
 /* ================= holidays（ひび手帳と同じ計算） ================= */
@@ -1031,6 +1091,9 @@ function routeHTML(ev, items, packed, c) {
     ${items ? `<p class="lbl">持ち物（${packed.length}/${ev.items.length}）</p><div class="card" style="--c:${c}">${items}</div>` : ''}
     <p class="note" style="margin:14px 4px 0;text-align:center">経路は追加したときの情報です。運行状況や調べ直しは、ひび手帳の のりかえ で。</p>`;
 }
+const aiModelHTML = () => AIV.engine && AIV.model ? `<p class="lbl">AIのモデル</p><div class="card" style="padding:6px 14px 12px">${((AIV.mod && AIV.mod.MODELS) || []).map(m => `<button class="mdl${m.id === AIV.model.id ? ' on' : ''}" data-act="aiModel" data-id="${esc(m.id)}" aria-pressed="${m.id === AIV.model.id}"><span><b>${esc(m.label)}</b><small>${esc(m.size)}・${esc(m.note)}</small></span><i>${m.id === AIV.model.id ? ico('check') : ''}</i></button>`).join('')}
+      <p class="note" style="margin:8px 0 0">AIは端末の中だけで動きます。会話はこの端末に保存されます。はじめて選んだモデルは、一度ダウンロードします（Wi-Fiがおすすめ）。</p>
+      <button class="btn ghost" data-act="aiDelete">いまのAI（${esc(AIV.model.name)}）を削除する</button><button class="btn ghost" data-act="aiDeleteOthers">使っていないAIを削除して空きを作る</button></div>` : '';
 function settingsHTML() {
   return `<p class="lbl" style="margin-top:0">Google</p><div class="card" style="padding:12px 14px">
       ${gd.rt ? `<p class="note" style="margin:0 0 4px">ログイン中：<b>${esc(gd.email || 'Google')}</b></p>
@@ -1042,9 +1105,7 @@ function settingsHTML() {
     <p class="note" style="margin:6px 4px 0">ひび手帳の 設定 → 乗換案内 と同じURLにしてください。</p>
     <p class="lbl">表示</p>
     <label class="card tg"><span>起動時のアニメーション<small>開いたとき、夜明けのアニメーションを出します（タップで飛ばせます）</small></span><input type="checkbox" id="set-splash" ${splashOn() ? 'checked' : ''}></label>
-    ${AIV.engine && AIV.model ? `<p class="lbl">AIのモデル</p><div class="card" style="padding:6px 14px 12px">${((AIV.mod && AIV.mod.MODELS) || []).map(m => `<button class="mdl${m.id === AIV.model.id ? ' on' : ''}" data-act="aiModel" data-id="${esc(m.id)}" aria-pressed="${m.id === AIV.model.id}"><span><b>${esc(m.label)}</b><small>${esc(m.size)}・${esc(m.note)}</small></span><i>${m.id === AIV.model.id ? ico('check') : ''}</i></button>`).join('')}
-      <p class="note" style="margin:8px 0 0">AIは端末の中だけで動きます。会話はこの端末に保存されます。はじめて選んだモデルは、一度ダウンロードします（Wi-Fiがおすすめ）。</p>
-      <button class="btn ghost" data-act="aiDelete">いまのAI（${esc(AIV.model.name)}）を削除する</button><button class="btn ghost" data-act="aiDeleteOthers">使っていないAIを削除して空きを作る</button></div>` : ''}
+    ${aiModelHTML()}
     <p class="note" style="margin:16px 4px 0">この画面は、ひび手帳が Google ドライブに保存したデータを読むだけです。予定の追加・変更・日記・月の表示はひび手帳で。</p>`;
 }
 
@@ -1087,6 +1148,7 @@ function applyTheme() {
 /* ================= bottom bar（communication の下のバー） ================= */
 const TABS = [['today', '今日', 'today'], ['ai', 'AI', 'sparkle']];
 const EMBED = /[?&]embed=1\b/.test(location.search); // inside ひび手帳 (its 「まいにち」 button): only the AI, no 今日 screen and no bottom bar
+let SKY = null, skyTold = 0;
 let tab = (() => { if (EMBED || /[?&]tab=ai\b/.test(location.search)) return 'ai'; try { return localStorage.getItem('mainichi.tab') === 'ai' ? 'ai' : 'today'; } catch (e) { return 'today'; } })();
 const scrollY0 = { today: 0, ai: 0 };
 function paintTabs(jelly) {
@@ -1096,6 +1158,7 @@ function paintTabs(jelly) {
   document.querySelectorAll('.tb').forEach((b, k) => { b.innerHTML = `${ico(TABS[k][2])}<span>${TABS[k][1]}</span>`; if (k === i) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   app.hidden = EMBED || tab !== 'today'; $('#ai').hidden = tab !== 'ai';
   $('#tabbar').hidden = EMBED;
+  document.documentElement.classList.toggle('night', tab === 'ai'); $('#sky').hidden = tab !== 'ai'; if (SKY) SKY.show(tab === 'ai'); applyTheme();
 }
 function setTab(t) {
   if (EMBED) return;
@@ -1179,6 +1242,14 @@ function aiPick() {
   const list = (AIV.mod && AIV.mod.MODELS) || [], id = (lsGet(MODEL_KEY) || '').replace('llm-jp-4.1', 'llm-jp-4.2'); // 4.1 を選んでいたら、入れ替えた 4.2 に
   return list.find(m => m.id === id) || list[0] || (AIV.mod && AIV.mod.RECOMMENDED_MODEL) || { contextLength: 2048, size: '約1GB' };
 }
+const aiHistory = async (id, e = AIV.engine) => (await e.chat.open(id)).filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ who: m.role === 'user' ? 'me' : 'ai', text: m.role === 'user' ? String(m.content).split(AIV.mod.FOLLOW)[0] : m.content }));
+async function aiMenuPaint() {
+  const box = $('#cv-box'); if (!box) return; let L = []; try { const e = await aiBoot(); L = (await e.chat.list()).filter(c => c.title); } catch (e) {}
+  const cur = AIV.engine && AIV.engine.chat.current(), T = todayISO(), iso = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const day = t => { const d = iso(t), n = diffDays(d, T); return n === 0 ? '今日' : n === 1 ? '昨日' : md(d); };
+  box.innerHTML = `<p class="lbl" style="margin-top:0">これまでの会話</p><div class="card">${L.length ? L.slice(0, 60).map(c => `<div class="cv-li${c.id === cur ? ' on' : ''}"><button class="o" data-act="cvOpen" data-id="${esc(c.id)}"><b>${esc(String(c.title).split(AIV.mod.FOLLOW)[0])}</b><small>${day(c.updatedAt)}</small></button><button class="x" data-act="cvDel" data-id="${esc(c.id)}" aria-label="この会話を削除">${ico('bin')}</button></div>`).join('') : '<p class="note" style="margin:12px 0">まだ会話はありません。</p>'}</div>
+    <button class="btn" data-act="settings">${ico('gear')}設定</button>`;
+}
 async function aiBoot() {
   if (AIV.engine) return AIV.engine;
   if (!AIV.booting) AIV.booting = (async () => {
@@ -1202,7 +1273,7 @@ async function aiBoot() {
       if (/[?&]debug\b/.test(location.search)) window.__mainichiSearch = q => e.config.adapter.searchData(q);
       // back to the last conversation
       let id = ''; try { id = localStorage.getItem(CONV_KEY) || ''; } catch (err) {}
-      if (id) { try { AIV.msgs = (await e.chat.open(id)).filter(m => m.role === 'user' || m.role === 'assistant').map(m => ({ who: m.role === 'user' ? 'me' : 'ai', text: m.role === 'user' ? String(m.content).split(AIV.mod.FOLLOW)[0] : m.content })); } catch (err) { try { localStorage.removeItem(CONV_KEY); } catch (er) {} } }
+      if (id) { try { AIV.msgs = await aiHistory(id, e); if (SKY) SKY.talk(); } catch (err) { try { localStorage.removeItem(CONV_KEY); } catch (er) {} } }
       // already downloaded: get it ready right away
       // (only the first, well-tried model gets ready by itself: the others wait for 「AIを準備する」, so a model that does not fit can never close the app on every open)
       // (in the iPhone app a downloaded model gets ready by itself too: if it ever closes the app, the next open goes back to Apple Intelligence)
@@ -1235,8 +1306,8 @@ async function aiLoad(force) {
 }
 const aiReady = () => AIV.status.state === 'ready' || AIV.status.state === 'generating';
 function aiCardHTML() {
-  if (AIV.err && !AIV.engine) return `<div class="ai-card">${ico('sparkle')}<div><b>AIを起動できませんでした</b><p>${esc(AIV.err)}</p></div></div>`;
-  if (!AIV.engine) return `<div class="ai-card slim">${ico('sparkle')}<b>AIを起動しています…</b></div>`;
+  if (AIV.err && !AIV.engine) return `<div class="ai-card"><div><b>AIを起動できませんでした</b><p>${esc(AIV.err)}</p></div></div>`;
+  if (!AIV.engine) return '';
   const st = AIV.status;
   if (st.state === 'loading') {
     const f = st.progress && typeof st.progress.fraction === 'number' ? st.progress.fraction : 0;
@@ -1244,24 +1315,46 @@ function aiCardHTML() {
     const sz = dl && st.progress.totalBytes ? `（${gb(st.progress.loadedBytes || 0)} / ${gb(st.progress.totalBytes)}GB）` : '';
     const head = dl ? `AIをダウンロードしています… ${Math.round(f * 100)}%${sz}` : AIV.model && AIV.model.backend === 'native' ? 'AIを読み込んでいます…' : `AIを準備しています… ${Math.round(f * 100)}%`;
     const note = dl ? `はじめてのときだけ${esc(aiPick().size || '')}をダウンロードします。この画面のままお待ちください（Wi-Fiがおすすめ）。` : AIV.model && AIV.model.backend === 'native' ? '少しお待ちください。' : 'はじめてのときは約1GBをダウンロードします。この画面のままお待ちください。';
-    return `<div class="ai-card">${ico('sparkle')}<div style="flex:1;min-width:0"><b>${head}</b><p>${note}</p><div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div></div></div>`;
+    return `<div class="ai-card"><div style="flex:1;min-width:0"><b>${head}</b><p>${note}</p><div class="bar"><i style="width:${(f * 100).toFixed(1)}%"></i></div></div></div>`;
   }
-  if (aiReady()) return `<div class="ai-card slim">${ico('sparkle')}<b>AI（${esc(AIV.model.name)}）を使えます・端末の中だけで動いています</b></div>`;
+  if (aiReady()) return ''; // (the pill at the top shows which model it is)
   const c = aiCheck();
   if (AIV.model && AIV.model.backend === 'native') {
     const apple = AIV.model.id === 'native/apple-intelligence';
-    return `<div class="ai-card">${ico('sparkle')}<div style="min-width:0"><b>ひび手帳のことも、それ以外のことも、AIと話せます</b>
-    <p>予定・次の予定・空き時間・やることは、このまま聞けます。日記のふりかえりなど、ほかの質問には AI（${esc(AIV.model.name)}）が答えます。${apple ? 'iPhoneに入っているAppleのモデルなので、ダウンロードはいりません。' : `はじめてのときだけ、モデル（${esc(aiPick().size || '')}）をダウンロードします。`}AIはiPhoneの中だけで動き、ひび手帳のデータを外へ送りません。モデルは 設定 → AIのモデル で変えられます。</p>
+    return `<div class="ai-card"><div style="min-width:0"><b>${esc(AIV.model.name)} を準備する</b>
+    <p>予定・空き時間・やることは、準備しなくても聞けます。${apple ? 'iPhoneに入っているAppleのモデルなので、ダウンロードはいりません。' : `はじめてのときだけ、${esc(aiPick().size || '')}をダウンロードします。`}iPhoneの中だけで動き、データは外へ送りません。</p>
     ${AIV.notice ? `<p style="color:var(--sun)">${esc(AIV.notice)}</p>` : ''}${AIV.err ? `<p style="color:var(--sun)">${esc(AIV.err)}</p>` : ''}
     ${c.ok ? `<button class="btn primary" data-act="aiLoad">${apple ? 'AIを使う' : 'AIを準備する（Wi-Fiがおすすめ）'}</button>` : `<p style="color:var(--sun)">${esc(c.why)}</p>`}</div></div>`;
   }
-  return `<div class="ai-card">${ico('sparkle')}<div style="min-width:0"><b>ひび手帳のことも、それ以外のことも、AIと話せます</b>
+  return `<div class="ai-card"><div style="min-width:0"><b>ひび手帳のことも、それ以外のことも、AIと話せます</b>
     <p>予定・次の予定・空き時間・やることは、このまま聞けます。日記のふりかえりなど、ほかの質問に答えるには、AI（${esc(AIV.model ? AIV.model.name : 'Qwen2.5 1.5B')}・${esc(aiPick().size || '約1GB')}）を一度ダウンロードします。AIは端末の中だけで動き、ひび手帳のデータを外へ送りません。</p>
     ${AIV.notice ? `<p style="color:var(--sun)">${esc(AIV.notice)}</p>` : ''}${AIV.err ? `<p style="color:var(--sun)">${esc(AIV.err)}</p>` : ''}
     ${c.ok ? '<button class="btn primary" data-act="aiLoad">AIを準備する（Wi-Fiがおすすめ）</button>'
       : c.force ? '<button class="btn primary" data-act="aiForce">AIを準備する</button>' : `<p style="color:var(--sun)">${esc(c.why)}</p>`}</div></div>`;
 }
-function aiPaintCard() { const el = $('#ai-card'); if (el) el.innerHTML = aiCardHTML(); }
+function aiPaintCard() {
+  const el = $('#ai-card'); if (el) el.innerHTML = aiCardHTML();
+  const p = $('#ai-pill'); if (p) { const st = AIV.status, f = st.state === 'loading' && st.progress && typeof st.progress.fraction === 'number' ? ` ${Math.round(st.progress.fraction * 100)}%` : ''; p.innerHTML = `<span>${esc(AIV.model ? AIV.model.name : 'AI')}${f}</span>${ico('down')}`; }
+}
+// 開いたときのあいさつと、つぎの予定
+function aiHiHTML() {
+  const h = new Date().getHours(), hi = h < 4 || h >= 18 ? 'こんばんは' : h < 11 ? 'おはようございます' : 'こんにちは';
+  let sub = '';
+  if (S) { try { const x = today(), now = nowMin(), cur = x.items.find(o => o.s <= now && o.e > now), nx = x.items.find(o => o.s > now); sub = cur ? `いまは ${cur.ev.title}（${hmM(cur.e)}まで）` : nx ? `つぎは ${hmM(nx.s)} ${nx.ev.title}` : x.items.length ? '今日の予定は、すべて終わりました' : '今日は、時間の決まった予定はありません'; } catch (e) {} }
+  return `<h1>${hi}</h1>${sub ? `<p>${esc(sub)}</p>` : ''}`;
+}
+/* 背景の夜の谷。送ると粒がほどけ、答えが始まると谷に戻る */
+function skyOpen() {
+  if (SKY || !window.HibiSky) return; const cv = $('#sky'); cv.hidden = false;
+  let W = 0, H = 0; const fit = () => { if (innerWidth !== W) { W = innerWidth; H = 0; } if (innerHeight > H) { H = innerHeight; cv.style.height = H + 'px'; } }; fit(); addEventListener('resize', fit); // キーボードが出ても、絵は動かさない
+  SKY = HibiSky(cv, { fade: true, motion: 1 }); if (AIV.msgs.length) SKY.talk(); addEventListener('scroll', skyDim, { passive: true });
+}
+// 文字が絵の上まで来たら、絵を暗くして読みやすくする
+function skyDim() { if (!SKY || tab !== 'ai') return; const l = AIV.msgs.length && $('#ai-msgs').lastElementChild, b = l ? l.getBoundingClientRect().bottom / innerHeight : 0; SKY.dim(b > .5 ? Math.max(.26, 1 - (b - .5) * 3.4) : 1); }
+function skySync() {
+  if (!SKY) return; const l = AIV.msgs[AIV.msgs.length - 1];
+  if (AIV.busy && l && l.wait) return; SKY.answer(); SKY.slow(AIV.busy); skyDim();
+}
 // the same words as ひび手帳's 予定の画面
 const SHOW_JA = { both: 'カレンダーとタイムラインの両方に出します', cal: 'カレンダーにだけ出します（タイムラインには出ません）', tl: 'ルーティン：タイムラインにだけ出します' };
 // a write never runs without this: the event to add, editable, with 追加する / やめる
@@ -1333,37 +1426,40 @@ function routeCardHTML(m, mi, r, i) {
 }
 // the answer's own list of routes is shown as cards instead
 const routeText = t => String(t || '').split('\n').filter(l => !/^[①②③④⑤⑥]|^　|^\d{1,2}:\d{2}発/.test(l)).join('\n').trim();
-const msgHTML = (m, mi) => m.rt ? `<div class="msg ai rt">${m.tool ? `<span class="tool">${esc(m.tool)}</span>` : ''}${esc(routeText(m.text))}${m.rt.routes.map((r, i) => routeCardHTML(m, mi, r, i)).join('')}</div>` : `<div class="msg ${m.who}${m.wait ? ' wait' : ''}${m.err ? ' err' : ''}${m.confirm ? ' asking' : ''}">${m.tool ? `<span class="tool">${esc(m.tool)}</span>` : ''}${m.confirm ? confirmHTML(m.confirm) : esc(m.text || (m.wait ? '考えています…' : ''))}${(m.src || []).length ? `<span class="src">${m.src.map(c => `<span>${esc(c)}</span>`).join('')}</span>` : ''}</div>`;
+const msgHTML = (m, mi) => m.rt ? `<div class="msg ai rt">${m.tool ? `<span class="tool">${esc(m.tool)}</span>` : ''}${esc(routeText(m.text))}${m.rt.routes.map((r, i) => routeCardHTML(m, mi, r, i)).join('')}</div>` : `<div class="msg ${m.who}${m.wait ? ' wait' : ''}${m.err ? ' err' : ''}${m.confirm ? ' asking' : ''}">${m.tool ? `<span class="tool">${esc(m.tool)}</span>` : ''}${m.confirm ? confirmHTML(m.confirm) : m.text ? esc(m.text) : m.wait ? '<span class="th">考えています</span>' : ''}${(m.src || []).length ? `<span class="src">${m.src.map(c => `<span>${esc(c)}</span>`).join('')}</span>` : ''}${m.who === 'ai' && m.text && !m.wait && !m.confirm && !m.err && !(AIV.busy && mi === AIV.msgs.length - 1) ? `<span class="m-act"><button data-act="aiCopy" data-m="${mi}" aria-label="答えをコピー">${ico('copy')}</button>${mi === AIV.msgs.length - 1 && mi > 0 ? `<button data-act="aiAgain" data-m="${mi}" aria-label="もう一度聞く">${ico('again')}</button>` : ''}</span>` : ''}</div>`;
 function aiPaintMsgs(stick) {
   const el = $('#ai-msgs'); if (!el) return;
   el.innerHTML = AIV.msgs.map((m, i) => msgHTML(m, i)).join('');
-  $('#ai-sugg').hidden = AIV.msgs.length > 0;
+  $('#ai-sugg').hidden = AIV.msgs.length > 0; $('#ai').classList.toggle('has-msgs', AIV.msgs.length > 0); $('#ai-hi').innerHTML = aiHiHTML();
   const send = $('#ai-send'); if (send) { send.innerHTML = ico(AIV.busy ? 'stop' : 'up'); send.setAttribute('aria-label', AIV.busy ? '止める' : '送る'); }
   if (stick) scrollTo(0, document.documentElement.scrollHeight);
+  skySync();
 }
 function aiOpen() {
   const el = $('#ai');
   if (!el.firstChild) {
-    el.innerHTML = `<div class="hd ai-hd"><div><div class="d">ひび手帳のことも、それ以外も聞けます</div><h1>AI</h1></div>
-      <div class="hd-btns">${icoBtn('aiNew', 'plus', '新しい会話')}${icoBtn('settings', 'gear', '設定')}</div></div>
+    el.innerHTML = `<div class="ai-top">${icoBtn('aiMenu', 'lines', 'これまでの会話と設定')}<button class="ai-pill" id="ai-pill" data-act="aiModels" aria-label="AIのモデルを選ぶ"></button>${icoBtn('aiNew', 'plus', '新しい会話')}</div>
+      <div class="ai-hi" id="ai-hi"></div>
       <div id="ai-card"></div>
-      <div class="sugg" id="ai-sugg">${SUGG.map(q => `<button data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
       <div class="msgs" id="ai-msgs"></div>
-      <div class="composer"><form id="ai-form"><textarea id="ai-q" rows="1" placeholder="なんでも聞く" enterkeyhint="send"></textarea><button class="send" id="ai-send" type="submit" aria-label="送る">${ico('up')}</button></form></div>`;
+      <div class="composer"><div class="sugg" id="ai-sugg">${SUGG.map(q => `<button data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="ai-form"><textarea id="ai-q" rows="1" placeholder="なんでも聞く" enterkeyhint="send"></textarea><button class="send" id="ai-send" type="submit" aria-label="送る">${ico('up')}</button></form></div>`;
     const q = $('#ai-q');
-    q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; });
+    q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; el.style.setProperty('--cp', $('#ai-form').offsetHeight + 'px'); });
     q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ai-form').requestSubmit(); } });
-    $('#ai-form').addEventListener('submit', e => { e.preventDefault(); if (AIV.busy) { AIV.stopReq = true; if (AIV.engine) AIV.engine.stop(); return; } const v = q.value.trim(); if (!v) return; q.value = ''; q.style.height = 'auto'; aiAsk(v); });
+    $('#ai-form').addEventListener('submit', e => { e.preventDefault(); if (AIV.busy) { AIV.stopReq = true; if (AIV.engine) AIV.engine.stop(); return; } const v = q.value.trim(); if (!v) return; const b = q.getBoundingClientRect(), from = { x: b.left, y: b.top + (b.height - 24) / 2, w: b.width, h: 24, text: v.split('\n')[0], font: '16px ' + getComputedStyle(q).fontFamily }; q.value = ''; q.style.height = 'auto'; q.blur(); aiAsk(v, from); });
   }
+  skyOpen();
   aiPaintCard(); aiPaintMsgs(true);
   aiBoot().then(() => { aiPaintCard(); aiPaintMsgs(true); }, () => aiPaintCard());
 }
 const TOOL_JA = { hibi_news: '凪から取ってきました', hibi_baseball: '野球速報から取ってきました', hibi_weather: '天気を調べました', hibi_route: 'のりかえで調べました', hibi_route_change: 'のりかえで経路を変えました', hibi_add_event: 'ひび手帳への追加', hibi_money: '家計簿を計算しました', hibi_habits: '習慣の記録を数えました', hibi_attendance: '出席を数えました', hibi_schedule: '予定を確認しました', hibi_next: '次の予定を確認しました', hibi_free_time: '空き時間を計算しました', hibi_todos: 'やることを確認しました' };
-async function aiAsk(q) {
+async function aiAsk(q, from) {
   if (AIV.busy) return;
   AIV.busy = true; AIV.stopReq = false;
   const me = { who: 'me', text: q }, a = { who: 'ai', text: '', wait: true };
-  AIV.msgs.push(me, a); aiPaintMsgs(true);
+  AIV.msgs.push(me, a); if (SKY) SKY.send(from); aiPaintMsgs(true);
+  // すぐ答えられる質問でも、粒がほどけるのを待ってから答えを出す
+  const calm = SKY && SKY.ok && !matchMedia('(prefers-reduced-motion: reduce)').matches ? new Promise(ok => setTimeout(ok, 1150)) : null;
   try {
     const e = await aiBoot();
     if (!S) throw Object.assign(new Error(), { code: 'NO_DATA' });
@@ -1380,6 +1476,7 @@ async function aiAsk(q) {
     // about ひび手帳: always look through its records (the engine's own guess of 'is this about my records?' misses 習慣・家計簿・場所…)
     if (AIV.mod.setGeneralTalk) AIV.mod.setGeneralTalk(chat && !isSmallTalk(q));
     for await (const ev of e.streamEvents(ask, { useMemory: !chat, confirmTool: call => aiConfirm(a, call) })) {
+      if (calm && (ev.type === 'tool_result' || ev.type === 'answer')) await calm;
       if (ev.type === 'tool_call') a.tool = TOOL_JA[ev.call.name] || 'ひび手帳を調べました';
       else if (ev.type === 'sources') a.src = ev.citations.slice(0, 6).map(c => `${md(c.date)} ${c.type === 'diary' ? '日記' : c.type === 'event' ? '予定' : c.type === 'task' ? 'やること' : 'メモ'}`);
       else if (ev.type === 'answer') { a.wait = false; a.text += ev.text; }
@@ -1390,9 +1487,10 @@ async function aiAsk(q) {
     }
     if (!a.text) { a.wait = false; a.text = AIV.stopReq ? '（止めました）' : '（うまく答えられませんでした。聞き方を変えるか、設定 → AIのモデル でほかのモデルを試してください）'; }
   } catch (err) {
+    if (calm) await calm;
     a.wait = false; a.err = true; a.src = [];
-    a.text = err && err.code === 'NO_DATA' ? 'ひび手帳のデータがまだ読み込まれていません。「今日」の画面で Google にログインしてください。'
-      : err && err.code === 'MODEL_NOT_LOADED' ? 'この質問に答えるには、上の「AIを準備する」でAIをダウンロードしてください。（予定・次の予定・空き時間・やることは、準備しなくても答えられます）'
+    a.text = err && err.code === 'NO_DATA' ? 'ひび手帳のデータがまだ読み込まれていません。左上のメニュー → 設定 で Google にログインしてください。'
+      : err && err.code === 'MODEL_NOT_LOADED' ? 'この質問に答えるには、上のカードから、AIを準備してください。（予定・次の予定・空き時間・やることは、準備しなくても答えられます）'
       : err && err.code === 'ABORTED' ? '（止めました）'
       : `答えられませんでした（${(err && err.message) || err}）`;
   } finally {
@@ -1429,7 +1527,23 @@ Object.assign(ACT, {
   // 「この経路で話す」: what is said next changes this one
   rtSel: t => { const m = AIV.msgs[+t.dataset.m]; if (!m || !m.rt) return; AIV.rt = m.rt; AIV.rtSel = +t.dataset.i; lsSet('mainichi.rt', AIV.rt); aiPaintMsgs(); },
   aiNo: () => { const m = AIV.msgs.find(x => x.confirm); if (!m) return; const r = m.confirm.resolve; m.confirm = null; m.wait = true; aiPaintMsgs(); r(false); },
-  aiNew: async () => { if (AIV.busy) return; AIV.base = null; if (AIV.engine) await AIV.engine.chat.new(); AIV.msgs = []; try { localStorage.removeItem(CONV_KEY); } catch (e) {} aiPaintMsgs(); },
+  aiNew: async () => { if (AIV.busy) return; AIV.base = null; if (AIV.engine) await AIV.engine.chat.new(); AIV.msgs = []; try { localStorage.removeItem(CONV_KEY); } catch (e) {} if (SKY) SKY.fresh(); aiPaintMsgs(); scrollTo(0, 0); },
+  aiModels: () => openSheet(aiModelHTML() || '<p class="note">AIを起動しています…</p>'),
+  aiCopy: async t => { const m = AIV.msgs[+t.dataset.m]; if (!m) return; try { await navigator.clipboard.writeText(m.text); toast('コピーしました'); } catch (e) { toast('コピーできませんでした'); } },
+  aiAgain: t => { for (let i = +t.dataset.m; i >= 0; i--) if (AIV.msgs[i].who === 'me') return aiAsk(AIV.msgs[i].text); },
+  aiMenu: async () => {
+    openSheet('<div id="cv-box"></div>'); await aiMenuPaint();
+  },
+  cvOpen: async t => {
+    if (AIV.busy || !AIV.engine) return; const id = t.dataset.id;
+    try { AIV.msgs = await aiHistory(id); AIV.base = null; try { localStorage.setItem(CONV_KEY, id); } catch (e) {} closeSheet(); if (SKY) SKY.talk(); aiPaintMsgs(true); } catch (e) { toast('この会話を開けませんでした'); }
+  },
+  cvDel: async t => {
+    if (AIV.busy || !AIV.engine) return; const id = t.dataset.id, now = AIV.engine.chat.current() === id;
+    if (!confirm('この会話を削除しますか？')) return;
+    await AIV.engine.chat.delete(id).catch(() => {}); if (now) { AIV.msgs = []; AIV.base = null; try { localStorage.removeItem(CONV_KEY); } catch (e) {} if (SKY) SKY.fresh(); aiPaintMsgs(); }
+    aiMenuPaint();
+  },
   // switching the model: the one loaded now is put away first (two at once would not fit in an iPhone's memory)
   aiModel: async t => {
     const id = t.dataset.id, e = AIV.engine; if (!e || AIV.busy || !AIV.model || id === AIV.model.id) return;
@@ -1470,7 +1584,7 @@ if ($('#splash')) {
 }
 gdFromHash(); applyTheme(); render(); paintTabs(false); if (tab === 'ai') aiOpen();
 // no copy in localStorage (too big): bring back the one in IndexedDB first, then look for a newer one
-(D ? Promise.resolve() : dataIdbGet().then(x => { if (x && !D) { D = x; S = x.S; applyTheme(); render(); } })).finally(() => load());
+(D ? Promise.resolve() : dataIdbGet().then(x => { if (x && !D) { D = x; S = x.S; applyTheme(); render(); const hi = $('#ai-hi'); if (hi) hi.innerHTML = aiHiHTML(); } })).finally(() => load());
 // keep the now line moving, and pick up a new day after midnight
 let lastDay = todayISO();
 setInterval(() => { if (document.visibilityState === 'visible' && !sheet && tab === 'today') render(); if (todayISO() !== lastDay) { lastDay = todayISO(); load(); } }, 30000);
