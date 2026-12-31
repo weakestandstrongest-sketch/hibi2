@@ -1145,7 +1145,8 @@ const WEB_MODELS = [
 /** The models まいにち offers inside ひび手帳's iPhone app (設定 → AIのモデル). They run on the iPhone itself (app/native.ts). The first one is the default. */
 const APP_MODELS = [
   { id: "native/apple-intelligence", contextLength: 4096, label: "Apple Intelligence", size: "ダウンロードなし", note: "iPhoneに入っているAppleのモデル。すぐ使えて、落ちにくい" },
-  { id: "native/gemma-4-E4B", contextLength: 4096, label: "Gemma 4 E4B", size: "約5.0GB", note: "Google・2026年4月。日本語が自然" },
+  { id: "native/gemma-4-E4B", contextLength: 4096, label: "Gemma 4 E4B", size: "約4.2GB", note: "Google・2026年。日本語が自然。比べたなかでいちばん良い" },
+  { id: "native/gemma-4-E4B-mobile", contextLength: 4096, label: "Gemma 4 E4B 軽い版", size: "約3.2GB", note: "上のモデルをさらに小さくした版。上が開けないときに" },
   { id: "native/qwen3.5-4B", contextLength: 4096, label: "Qwen3.5 4B", size: "約2.7GB", note: "Alibaba・2026年3月。考える力が強い" },
   { id: "native/lfm3-vl-2B", contextLength: 4096, label: "LFM3 VL 2B", size: "約1.1GB", note: "Liquid AI・2026年。小さくて速い" },
   { id: "native/llm-jp-4.2-8B", contextLength: 4096, label: "LLM-jp-4.2 8B", size: "約5.5GB", note: "国立情報学研究所・2026年12月。日本語を最優先。重い" },
