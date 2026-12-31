@@ -587,7 +587,7 @@ const IC = {
 };
 const ico = k => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${IC[k] || IC.star}</svg>`;
 IC.refresh = '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>';
-IC.sparkle = '<path d="M11 3.5l1.9 5.1L18 10.5l-5.1 1.9L11 17.5l-1.9-5.1L4 10.5l5.1-1.9z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>';
+IC.sparkle = '<path d="M7 11.500a5 5 0 0 1 10 0M2.500 11.500h19"/><path d="M5 15.500c2.300-1.400 4.700 1.400 7 0s4.700 1.400 7 0" opacity=".8"/><path d="M7.500 19.500c1.500-1.200 3 1.200 4.500 0s3 1.200 4.500 0" opacity=".55"/>'; // Noct：光の海
 IC.stop = '<rect x="7" y="7" width="10" height="10" rx="2"/>';
 
 /* ================= storage ================= */
@@ -1092,7 +1092,7 @@ function detail(o) {
     <div class="card">${info}</div>
     ${!ev.cls && ev.memo ? `<p class="lbl">メモ</p><div class="card">${li('pen', ev.memo)}</div>` : ''}
     ${items ? `<p class="lbl">持ち物（${packed.length}/${ev.items.length}）</p><div class="card" style="--c:${c}">${items}</div>` : ''}
-    <p class="note" style="margin:14px 4px 0">${ev.pending ? 'まいにち の AI から頼んだ予定です。ひび手帳を開くと、ひび手帳の予定に入ります。' : '変更や完了のチェックは、ひび手帳のタイムラインで行います。'}</p>`;
+    <p class="note" style="margin:14px 4px 0">${ev.pending ? 'Noct から頼んだ予定です。ひび手帳を開くと、ひび手帳の予定に入ります。' : '変更や完了のチェックは、ひび手帳のタイムラインで行います。'}</p>`;
 }
 // a route added from のりかえ: the stations and trains, as ひび手帳 shows them
 function routeHTML(ev, items, packed, c) {
@@ -1180,7 +1180,7 @@ function applyTheme() {
 }
 
 /* ================= bottom bar（communication の下のバー） ================= */
-const TABS = [['today', '今日', 'today'], ['ai', 'AI', 'sparkle']];
+const TABS = [['today', '今日', 'today'], ['ai', 'Noct', 'sparkle']];
 const EMBED = /[?&]embed=1\b/.test(location.search); // inside ひび手帳 (its 「まいにち」 button): only the AI, no 今日 screen and no bottom bar
 let SKY = null, skyTold = 0;
 let tab = (() => { if (EMBED || /[?&]tab=ai\b/.test(location.search)) return 'ai'; try { return localStorage.getItem('mainichi.tab') === 'ai' ? 'ai' : 'today'; } catch (e) { return 'today'; } })();
@@ -1297,8 +1297,8 @@ async function aiBoot() {
       if (died) {
         try { localStorage.removeItem(LOADING_KEY); } catch (x) {}
         const first = (AIV.mod.MODELS || [])[0], was = (AIV.mod.MODELS || []).find(m => m.id === died.id);
-        if (first && died.id !== first.id) { lsSet(MODEL_KEY, first.id); AIV.notice = `${was ? was.label : 'AI'} の準備中にまいにちが止まってしまったので、${first.label} に戻しました。`; }
-        else AIV.notice = 'AIの準備中にまいにちが止まってしまいました。メモリが足りないかもしれません。ほかのアプリを閉じてから「AIを準備する」を押してください。';
+        if (first && died.id !== first.id) { lsSet(MODEL_KEY, first.id); AIV.notice = `${was ? was.label : 'AI'} の準備中にNoctが止まってしまったので、${first.label} に戻しました。`; }
+        else AIV.notice = 'AIの準備中にNoctが止まってしまいました。メモリが足りないかもしれません。ほかのアプリを閉じてから「AIを準備する」を押してください。';
         AIV.noAuto = true;
       }
       AIV.engine = e; AIV.model = e.models.get(aiPick().id) || e.models.get(AIV.mod.RECOMMENDED_MODEL.id);
@@ -1495,7 +1495,7 @@ function aiOpen() {
       <div id="ai-card" class="gl" inert></div>
       <div class="ai-hi" id="ai-hi"></div>
       <div class="msgs" id="ai-msgs"></div>
-      <div class="composer"><div class="sugg" id="ai-sugg">${SUGG.map(q => `<button data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="ai-form"><textarea id="ai-q" rows="1" placeholder="なんでも聞く" enterkeyhint="send"></textarea><button class="send" id="ai-send" type="submit" aria-label="送る">${ico('up')}</button></form></div>`;
+      <div class="composer"><div class="sugg" id="ai-sugg">${SUGG.map(q => `<button data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="ai-form"><textarea id="ai-q" rows="1" placeholder="Noctに聞く" enterkeyhint="send"></textarea><button class="send" id="ai-send" type="submit" aria-label="送る">${ico('up')}</button></form></div>`;
     const q = $('#ai-q');
     q.addEventListener('input', () => { q.style.height = 'auto'; q.style.height = Math.min(120, q.scrollHeight) + 'px'; el.style.setProperty('--cp', $('#ai-form').offsetHeight + 'px'); });
     q.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('#ai-form').requestSubmit(); } });
