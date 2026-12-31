@@ -360,21 +360,33 @@ html.night.in-frame #ai{padding-top:calc(var(--st,0px) + 66px)}
 html.in-frame .ai-top{padding-top:calc(var(--st,0px) + 8px)}
 #ai.lit .ai-top{background:none}#ai.lit .ai-top::before{content:"";position:absolute;inset:0;z-index:-1;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);-webkit-mask:linear-gradient(#000 calc(100% - 28px),transparent);mask:linear-gradient(#000 calc(100% - 28px),transparent)}
 html.night #ai.lit .msg.me{background:rgba(20,20,24,.62)}
-.ai-top .icon-btn{width:44px;height:44px;border-radius:50%;color:var(--ink)}
-.ai-pill{min-width:0;min-height:36px;display:flex;align-items:center;gap:5px;padding:0 13px;border-radius:18px;font-size:14px;font-weight:600;color:var(--ink-2);position:relative}
-.ai-pill::before{content:"";position:absolute;inset:-4px 0}
+.ai-top .icon-btn{width:46px;height:46px;border-radius:50%;color:var(--ink)}
+.ai-pill{min-width:0;min-height:46px;display:flex;align-items:center;gap:6px;padding:0 17px;border-radius:23px;font-size:15px;font-weight:600;color:var(--ink);position:relative}
 .ai-pill span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ai-pill .ico{width:14px;height:14px;flex:none;stroke-width:2.2}
 .ai-hi{padding:22px 10px 0}
 .ai-hi h1{margin:0;font-size:27px;line-height:1.35;font-weight:600;letter-spacing:.01em}
 .ai-hi p{margin:5px 0 0;font-size:15px;color:var(--ink-2);line-height:1.6;overflow-wrap:anywhere}
-html.night .ai-card{margin:18px 0 0;padding:14px 16px 16px;border-radius:20px;background:rgba(20,20,23,.94);box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+/* ガラス：うしろを少しだけぼかして明るくし、ふちに光を入れる */
+html.night :is(.gl,.ai-top .icon-btn,.ai-pill,.composer form,.sugg button){background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 48%,rgba(255,255,255,.09));-webkit-backdrop-filter:blur(7px) saturate(1.8) brightness(1.15);backdrop-filter:blur(7px) saturate(1.8) brightness(1.15);box-shadow:inset 0 0 12px rgba(255,255,255,.08),0 6px 22px rgba(0,0,0,.42)}
+html.night :is(.gl,.ai-top .icon-btn,.ai-pill,.composer form,.sugg button)::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;background:linear-gradient(155deg,rgba(255,255,255,.77),rgba(255,255,255,.17) 28%,rgba(255,255,255,.07) 55%,rgba(255,255,255,.2) 78%,rgba(255,255,255,.59));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
+html.night :is(.ai-top .icon-btn,.ai-pill,.sugg button){transition:transform .28s cubic-bezier(.3,1.5,.5,1)}html.night :is(.ai-top .icon-btn,.ai-pill,.sugg button):active{transform:scale(1.05)}
+html.night :is(.composer form,.sugg button,.ai-top .icon-btn){position:relative}
+html.night .has-msgs :is(.composer form,.ai-top .icon-btn,.ai-pill){-webkit-backdrop-filter:blur(16px) saturate(1.8) brightness(.6);backdrop-filter:blur(16px) saturate(1.8) brightness(.6)}
+html.night #ai-card{position:fixed;z-index:7;left:14px;right:14px;top:calc(env(safe-area-inset-top,0px) + 64px);max-width:532px;margin:0 auto;border-radius:30px;opacity:0;transform:scale(.86);transform-origin:50% 0;pointer-events:none;visibility:hidden;transition:transform .42s cubic-bezier(.25,1.35,.45,1),opacity .2s,visibility 0s .42s;-webkit-backdrop-filter:blur(16px) saturate(1.8) brightness(.62);backdrop-filter:blur(16px) saturate(1.8) brightness(.62)}
+html.night.in-frame #ai-card{top:calc(var(--st,0px) + 64px)}
+html.night #ai-card.on{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+#ai-card .cl{position:absolute;right:8px;top:8px;width:44px;height:44px;display:grid;place-items:center;color:var(--ink-2)}#ai-card .cl .ico{width:19px;height:19px}
+.ai-pill .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#ffce85;box-shadow:0 0 9px #ffb95c;margin-right:3px}.ai-pill.er .dot{background:#ff9d85;box-shadow:0 0 9px #ff7a5c}
+.ai-pill .rg{flex:none;width:18px;height:18px;transform:rotate(-90deg);margin-right:2px}.ai-pill .rg circle{fill:none;stroke:rgba(255,255,255,.22);stroke-width:3}.ai-pill .rg circle+circle{stroke:#ffce85;stroke-linecap:round;stroke-dasharray:50.3}.ai-pill .rg.go{animation:spin 1s linear infinite}
+.ai-pill em{font-style:normal;color:#ffd9a0;font-variant-numeric:tabular-nums}
+#ai:not(.has-msgs) .ai-top{background:none}
+html.night .ai-card{margin:0;padding:17px 20px 20px;background:none;box-shadow:none}html.night .ai-card b{font-size:17px;padding-right:38px}html.night .ai-card p{font-size:14px;color:#d8d7d3;margin-top:4px;overflow-wrap:anywhere}
+html.night .ai-card .btn.ghost{background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);color:var(--ink)}
 html.night .ai-card.slim{background:none;box-shadow:none;padding:0 10px;margin-top:8px}
 html.night .ai-card.slim b{color:var(--ink-3)}
 html.night .ai-card .btn{border-radius:22px;min-height:44px}
 html.night .ai-card .bar{height:3px}
-html.night .ai-hi+#ai-card{margin-bottom:0}
 html.night .has-msgs .ai-hi{display:none}
-html.night .has-msgs .ai-card{margin:0 0 18px}
 html.night .msgs{gap:18px;padding:0 6px calc(var(--cp,64px) + 40px)}
 html.night .msg{font-size:16px;line-height:1.75}
 html.night .msg.me{align-self:flex-end;max-width:82%;padding:9px 16px;border-radius:20px;background:#1f1f23;color:var(--ink);line-height:1.6;box-shadow:none}
@@ -390,14 +402,15 @@ html.night .msg .src{margin-top:10px}html.night .msg .src span{background:rgba(2
 html.night .composer{bottom:calc(max(12px,env(safe-area-inset-bottom,0px)) + 70px);flex-direction:column;align-items:center;gap:10px}
 html.night.embed .composer{bottom:max(12px,env(safe-area-inset-bottom,0px))}
 html.night.embed.nbar .composer{bottom:12px}
-html.night .composer form{width:min(536px,100%);padding:6px 6px 6px 18px;background:rgba(28,28,31,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-html.night .composer form:focus-within{box-shadow:inset 0 0 0 1px rgba(255,255,255,.34)}
+html.night .composer form{width:min(536px,100%);padding:6px 6px 6px 18px}
+html.night .composer form:focus-within{box-shadow:inset 0 0 16px rgba(255,255,255,.16),0 6px 22px rgba(0,0,0,.42)}
 html.night .composer .send{width:40px;height:40px}
 html.night .sugg{pointer-events:auto;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;width:calc(100% + 24px);margin:0;padding:0 12px;scrollbar-width:none;justify-content:flex-start}
 html.night .sugg::-webkit-scrollbar{display:none}
-html.night .sugg button{flex:none;min-height:40px;padding:0 15px;border-radius:20px;background:rgba(28,28,31,.74);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-weight:500;font-size:14px;color:var(--ink-2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.night .sugg button{flex:none;min-height:42px;padding:0 15px;border-radius:21px;font-weight:500;font-size:14.5px;color:#e4e3df}
 html.night #toast{background:#f3f2ef;color:#0b0b0c}
-html.night .sheet{background:#0f0f11;--bg:#0f0f11}
+html.night .sheet{background:linear-gradient(180deg,rgba(40,40,45,.66),rgba(14,14,17,.8) 90px);--bg:#0f0f11;-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.09)}
+html.night .sheet .card{background:rgba(255,255,255,.07);box-shadow:none}
 .cv-li{display:flex;align-items:center;border-bottom:1px solid var(--line)}.cv-li:last-child{border:0}
 .cv-li .o{flex:1;min-width:0;padding:12px 0}.cv-li .o b{display:block;font-size:15px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cv-li .o small{color:var(--ink-3);font-size:12.5px}
 .cv-li .x{width:44px;height:44px;display:grid;place-items:center;color:var(--ink-3)}.cv-li .x .ico{width:18px;height:18px}
@@ -1325,6 +1338,10 @@ async function aiLoad(force) {
     try { localStorage.removeItem(LOADING_KEY); } catch (x) {} AIV.err = err && err.code === 'NETWORK_ERROR' ? 'ダウンロードが途中で止まりました。つながる場所でもう一度お試しください' : err && err.code === 'STORAGE_QUOTA_EXCEEDED' ? '端末の空き容量が足りません' : `AIを準備できませんでした（${(err && err.message) || err}）`; }
   aiPaintCard(); if (AIV.err) aiHave();
 }
+async function aiStart(force) {
+  aiPanel(false); await aiLoad(force);
+  toast(AIV.err ? '準備できませんでした。上のモデル名を押すと、くわしく見られます' : 'AIの準備ができました');
+}
 const aiReady = () => AIV.status.state === 'ready' || AIV.status.state === 'generating';
 function aiCardHTML() {
   if (AIV.err && !AIV.engine) return `<div class="ai-card"><div><b>AIを起動できませんでした</b><p>${esc(AIV.err)}</p></div></div>`;
@@ -1342,11 +1359,12 @@ function aiCardHTML() {
   const c = aiCheck();
   if (AIV.model && AIV.model.backend === 'native') {
     const apple = AIV.model.id === 'native/apple-intelligence';
-    return `<div class="ai-card"><div style="min-width:0"><b>${esc(AIV.model.name)} を準備する</b>
-    <p>予定・空き時間・やることは、準備しなくても聞けます。${apple ? 'iPhoneに入っているAppleのモデルなので、ダウンロードはいりません。' : `はじめてのときだけ、${esc(aiPick().size || '')}をダウンロードします。`}iPhoneの中だけで動き、データは外へ送りません。</p>
-    ${AIV.notice ? `<p style="color:var(--sun)">${esc(AIV.notice)}</p>` : ''}${AIV.err ? `<p style="color:var(--sun)">${esc(AIV.err)}</p>` : ''}
-    ${AIV.err && AIV.model && (AIV.have || {})[AIV.model.id] ? `<button class="btn ghost" data-act="aiDelete" data-id="${esc(AIV.model.id)}">ダウンロードしたデータを消す</button>` : ''}
-    ${c.ok ? `<button class="btn primary" data-act="aiLoad">${apple ? 'AIを使う' : 'AIを準備する（Wi-Fiがおすすめ）'}</button>` : `<p style="color:var(--sun)">${esc(c.why)}</p>`}</div></div>`;
+    const del = AIV.err && (AIV.have || {})[AIV.model.id], why = AIV.err.replace(/^AIを準備できませんでした（([^]*)）$/, '$1');
+    return `<div class="ai-card"><div style="min-width:0"><b>${AIV.err ? '準備できませんでした' : `${esc(AIV.model.name)} を準備する`}</b>
+    ${AIV.err ? `<p style="color:var(--sun)">${esc(why)}</p>` : `<p>${apple ? 'iPhoneに入っているAppleのモデルなので、ダウンロードはいりません。' : `はじめてのときだけ、${esc(aiPick().size || '')}をダウンロードします。`}iPhoneの中だけで動き、データは外へ送りません。予定ややることは、準備しなくても聞けます。</p>`}
+    ${AIV.notice ? `<p style="color:var(--sun)">${esc(AIV.notice)}</p>` : ''}
+    ${c.ok ? `<button class="btn primary" data-act="aiLoad">${AIV.err ? 'もう一度試す' : apple ? 'AIを使う' : 'AIを準備する（Wi-Fiがおすすめ）'}</button>` : `<p style="color:var(--sun)">${esc(c.why)}</p>`}
+    <button class="btn ghost" data-act="aiModels">ほかのモデルを選ぶ</button>${del ? `<button class="btn ghost" data-act="aiDelete" data-id="${esc(AIV.model.id)}">ダウンロードしたデータを消す</button>` : ''}</div></div>`;
   }
   return `<div class="ai-card"><div style="min-width:0"><b>ひび手帳のことも、それ以外のことも、AIと話せます</b>
     <p>予定・次の予定・空き時間・やることは、このまま聞けます。日記のふりかえりなど、ほかの質問に答えるには、AI（${esc(AIV.model ? AIV.model.name : 'Qwen2.5 1.5B')}・${esc(aiPick().size || '約1GB')}）を一度ダウンロードします。AIは端末の中だけで動き、ひび手帳のデータを外へ送りません。</p>
@@ -1354,10 +1372,25 @@ function aiCardHTML() {
     ${c.ok ? '<button class="btn primary" data-act="aiLoad">AIを準備する（Wi-Fiがおすすめ）</button>'
       : c.force ? '<button class="btn primary" data-act="aiForce">AIを準備する</button>' : `<p style="color:var(--sun)">${esc(c.why)}</p>`}</div></div>`;
 }
+// 案内は、上のモデル名のガラスに光の点（準備の前・エラー）か輪（ダウンロード中）で出し、押したときだけ説明を開く。絵を隠さない
+const aiNeed = () => !!(AIV.engine ? !aiReady() : AIV.err);
+function aiPanel(on) { AIV.open = !!on; aiPaintCard(); }
 function aiPaintCard() {
-  const el = $('#ai-card'); if (el) el.innerHTML = aiCardHTML();
-  const p = $('#ai-pill'); if (p) { const st = AIV.status, f = st.state === 'loading' && st.progress && typeof st.progress.fraction === 'number' ? ` ${Math.round(st.progress.fraction * 100)}%` : ''; p.innerHTML = `<span>${esc(AIV.model ? AIV.model.name : 'AI')}${f}</span>${ico('down')}`; }
+  const need = aiNeed(), st = AIV.status, load = st.state === 'loading'; if (!need) AIV.open = false;
+  const el = $('#ai-card');
+  if (el) {
+    if (AIV.open) { const h = `<button class="cl" data-act="aiPanelX" aria-label="閉じる">${ico('x')}</button>${aiCardHTML()}`; if (el._h !== h) { el._h = h; el.innerHTML = h; } }
+    el.classList.toggle('on', AIV.open === true); el.inert = !AIV.open;
+  }
+  const p = $('#ai-pill'); if (!p) return;
+  const f = load && st.progress && typeof st.progress.fraction === 'number' ? st.progress.fraction : 0, dl = load && f > 0;
+  const mark = !need ? '' : load ? `<svg class="rg${dl ? '' : ' go'}" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8"/><circle cx="10" cy="10" r="8" stroke-dashoffset="${(50.3 * (1 - (dl ? f : .25))).toFixed(1)}"/></svg>` : '<i class="dot"></i>';
+  const h = `${mark}<span>${esc(AIV.model ? AIV.model.name : 'AI')}</span>${dl ? `<em>${Math.round(f * 100)}%</em>` : ''}${ico('down')}`;
+  if (p._h !== h) { p._h = h; p.innerHTML = h; }
+  p.classList.toggle('er', need && !load && !!(AIV.err || AIV.notice)); if (need) p.setAttribute('aria-expanded', AIV.open === true); else p.removeAttribute('aria-expanded');
+  p.setAttribute('aria-label', `${AIV.model ? AIV.model.name : 'AI'}。${!need ? 'AIのモデルを選ぶ' : load ? '準備しています' : AIV.err ? '準備できませんでした。くわしく見る' : 'まだ準備していません。準備する'}`);
 }
+document.addEventListener('pointerdown', e => { if (AIV.open && !e.target.closest('#ai-card,#ai-pill,.sheet,.ov')) aiPanel(false); });
 // 開いたときのあいさつと、つぎの予定
 function aiHiHTML() {
   const h = new Date().getHours(), hi = h < 4 || h >= 18 ? 'こんばんは' : h < 11 ? 'おはようございます' : 'こんにちは';
@@ -1458,9 +1491,9 @@ function aiPaintMsgs(stick) {
 function aiOpen() {
   const el = $('#ai');
   if (!el.firstChild) {
-    el.innerHTML = `<div class="ai-top">${icoBtn('aiMenu', 'lines', 'これまでの会話と設定')}<button class="ai-pill" id="ai-pill" data-act="aiModels" aria-label="AIのモデルを選ぶ"></button>${icoBtn('aiNew', 'plus', '新しい会話')}</div>
+    el.innerHTML = `<div class="ai-top">${icoBtn('aiMenu', 'lines', 'これまでの会話と設定')}<button class="ai-pill" id="ai-pill" data-act="aiPill"></button>${icoBtn('aiNew', 'plus', '新しい会話')}</div>
+      <div id="ai-card" class="gl" inert></div>
       <div class="ai-hi" id="ai-hi"></div>
-      <div id="ai-card"></div>
       <div class="msgs" id="ai-msgs"></div>
       <div class="composer"><div class="sugg" id="ai-sugg">${SUGG.map(q => `<button data-act="aiAsk" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><form id="ai-form"><textarea id="ai-q" rows="1" placeholder="なんでも聞く" enterkeyhint="send"></textarea><button class="send" id="ai-send" type="submit" aria-label="送る">${ico('up')}</button></form></div>`;
     const q = $('#ai-q');
@@ -1521,8 +1554,8 @@ async function aiAsk(q, from) {
 Object.assign(ACT, {
   tab: t => setTab(t.dataset.tab),
   aiAsk: t => aiAsk(t.dataset.q),
-  aiLoad: () => aiLoad(false),
-  aiForce: () => aiLoad(true),
+  aiLoad: () => aiStart(false),
+  aiForce: () => aiStart(true),
   aiYes: () => {
     const m = AIV.msgs.find(x => x.confirm); if (!m) return;
     const v = id => ($('#' + id) || {}).value || '', title = v('cf-title').trim(), date = v('cf-date'), allDay = !!($('#cf-allday') || {}).checked, start = v('cf-start'), end = v('cf-end');
@@ -1548,7 +1581,10 @@ Object.assign(ACT, {
   rtSel: t => { const m = AIV.msgs[+t.dataset.m]; if (!m || !m.rt) return; AIV.rt = m.rt; AIV.rtSel = +t.dataset.i; lsSet('mainichi.rt', AIV.rt); aiPaintMsgs(); },
   aiNo: () => { const m = AIV.msgs.find(x => x.confirm); if (!m) return; const r = m.confirm.resolve; m.confirm = null; m.wait = true; aiPaintMsgs(); r(false); },
   aiNew: async () => { if (AIV.busy) return; AIV.base = null; if (AIV.engine) await AIV.engine.chat.new(); AIV.msgs = []; try { localStorage.removeItem(CONV_KEY); } catch (e) {} if (SKY) SKY.fresh(); aiPaintMsgs(); scrollTo(0, 0); },
-  aiModels: () => openSheet(aiModelHTML() || '<p class="note">AIを起動しています…</p>'),
+  // 上のモデル名：準備がまだなら、案内のガラスを開く。準備ができていれば、モデルの一覧
+  aiPill: () => { if (aiNeed()) aiPanel(!AIV.open); else ACT.aiModels(); },
+  aiPanelX: () => aiPanel(false),
+  aiModels: () => aiPanel(false) || openSheet(aiModelHTML() || '<p class="note">AIを起動しています…</p>'),
   aiCopy: async t => { const m = AIV.msgs[+t.dataset.m]; if (!m) return; try { await navigator.clipboard.writeText(m.text); toast('コピーしました'); } catch (e) { toast('コピーできませんでした'); } },
   aiAgain: t => { for (let i = +t.dataset.m; i >= 0; i--) if (AIV.msgs[i].who === 'me') return aiAsk(AIV.msgs[i].text); },
   aiMenu: async () => {
@@ -1572,8 +1608,8 @@ Object.assign(ACT, {
     try { if (AIV.loading) await AIV.loading; if (e.models.current()) await e.models.unload(); } catch (err) {}
     AIV.model = m; AIV.err = ''; AIV.status = { state: 'idle' };
     AIV.nativeWhy = AIV.mod.nativeWhy ? await AIV.mod.nativeWhy(id).catch(() => '') : '';
-    closeSheet(); aiPaintCard();
-    toast(`${aiPick().label} にしました。「AIを準備する」で使えるようにします`);
+    closeSheet(); aiPanel(true); // 準備のしかたを、上のガラスで見せる
+    toast(`${aiPick().label} にしました`);
   },
   aiDelete: async t => {
     if (!AIV.engine || !AIV.model) return;
