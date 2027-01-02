@@ -659,22 +659,30 @@ function gdBorrow() {
   if (gd.rt || gd.noBorrow) return;
   const h = lsGet(HIBI_GD); if (h && h.rt) gdPut({ rt: h.rt, email: h.email || '', borrowed: true });
 }
-function gdLogin() {
+const b64u = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function gdLogin() {
   const b = authBase(); if (!b) { toast('乗換案内のURLが正しくありません（設定で直せます）'); return; }
-  const s = Math.random().toString(36).slice(2, 12); try { localStorage.setItem(GD_KEY + '.s', s); } catch (e) {}
-  location.href = `${b}/start?ret=${encodeURIComponent(location.origin + location.pathname)}&s=${s}${gd.email ? '&hint=' + encodeURIComponent(gd.email) : ''}`;
+  // s：自分が始めたログインの印。v：鍵と引き換える合言葉（外へ出すのは、その SHA-256 だけ）
+  const rnd = n => b64u(crypto.getRandomValues(new Uint8Array(n))), s = rnd(15).replace(/[^A-Za-z0-9]/g, '0'), v = rnd(32);
+  try { localStorage.setItem(GD_KEY + '.s', s); localStorage.setItem(GD_KEY + '.v', v); } catch (e) {}
+  const c = b64u(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  location.href = `${b}/start?ret=${encodeURIComponent(location.origin + location.pathname)}&s=${s}&c=${c}`;
 }
-function gdFromHash() {
-  const h = new URLSearchParams(location.hash.slice(1)); if (!h.has('gauth') && !h.has('gauth_err')) return;
-  let s0 = ''; try { s0 = localStorage.getItem(GD_KEY + '.s') || ''; localStorage.removeItem(GD_KEY + '.s'); } catch (e) {}
+async function gdFromHash() {
+  const h = new URLSearchParams(location.hash.slice(1)); if (!h.has('gcode') && !h.has('gauth') && !h.has('gauth_err')) return;
+  let s0 = '', v0 = ''; try { s0 = localStorage.getItem(GD_KEY + '.s') || ''; v0 = localStorage.getItem(GD_KEY + '.v') || ''; localStorage.removeItem(GD_KEY + '.s'); localStorage.removeItem(GD_KEY + '.v'); } catch (e) {}
   history.replaceState(null, '', location.pathname + location.search);
   if (!s0 || h.get('s') !== s0) return;
   if (h.has('gauth_err')) { const e = h.get('gauth_err'); toast(e === 'access_denied' ? 'ログインを取りやめました' : 'Googleにログインできませんでした。もう一度お試しください'); return; }
   try {
-    const p = JSON.parse(decodeURIComponent(escape(atob(h.get('gauth').replace(/-/g, '+').replace(/_/g, '/')))));
-    if (!p.rt) throw new Error();
+    let p; // 鍵そのものは、アドレスに載せない。引換券（gcode）と合言葉で受け取る
+    if (h.has('gcode')) {
+      const r = await fetch(authBase() + '/claim', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: h.get('gcode'), v: v0 }) });
+      if (!r.ok) throw new Error(); p = await r.json();
+    } else p = JSON.parse(decodeURIComponent(escape(atob(h.get('gauth').replace(/-/g, '+').replace(/_/g, '/')))));
+    if (!p || typeof p.rt !== 'string' || !p.rt) throw new Error();
     gdPut({ rt: p.rt, at: p.at, exp: p.exp, email: p.email || '', fid: '', borrowed: false, noBorrow: false });
-    toast(`${p.email || 'Google'} でログインしました`);
+    toast(`${p.email || 'Google'} でログインしました`); return true;
   } catch (e) { toast('Googleにログインできませんでした。もう一度お試しください'); }
 }
 async function gdToken() {
@@ -1640,7 +1648,7 @@ if ($('#splash')) {
   const arm = () => window.__spAt ? setTimeout(endSplash, Math.max(0, len - (performance.now() - window.__spAt))) : requestAnimationFrame(arm);
   arm(); $('#splash').addEventListener('click', endSplash);
 }
-gdFromHash(); applyTheme(); render(); paintTabs(false); if (tab === 'ai') aiOpen();
+gdFromHash().then(ok => { if (ok) { render(); load(); } }); applyTheme(); render(); paintTabs(false); if (tab === 'ai') aiOpen();
 // no copy in localStorage (too big): bring back the one in IndexedDB first, then look for a newer one
 (D ? Promise.resolve() : dataIdbGet().then(x => { if (x && !D) { D = x; S = x.S; applyTheme(); render(); const hi = $('#ai-hi'); if (hi) hi.innerHTML = aiHiHTML(); } })).finally(() => load());
 // keep the now line moving, and pick up a new day after midnight
